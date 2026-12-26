@@ -510,6 +510,53 @@ if (!live) {
     is('read once only', fills === 1);
     breaks = true;
     is('the chain is silent for a moment: the last answer', (await ask('m')).chain === true);
+    {
+      // one huge coin takes long: the small ones asked for after it are done first, and the huge one still comes out right
+      const mk = () => {
+          const x = X.begin(1);
+          X.note(x, 'a', true, 1, 1, 10, 1);
+          x.read = x.end = true;
+          return x;
+        },
+        l = Object.fromEntries(['big', 's1', 's2'].map((m) => [m, { mint: m, x: null }]));
+      let free,
+        order = [];
+      const gate = new Promise((r) => {
+        free = r;
+      });
+      const q = X.createXray({
+        open: async (m) => l[m],
+        supply: () => 1000,
+        log: () => {},
+        wait: 20,
+        hold: async () => [10],
+        fill: async (c) =>
+          c.mint === 'big'
+            ? {
+                more: async () => {
+                  await gate;
+                  order.push('big');
+                  return mk();
+                },
+              }
+            : (order.push(c.mint), mk()),
+      });
+      const b1 = await q('big'),
+        a1 = await q('s1'),
+        a2 = await q('s2');
+      is(
+        'one huge coin does not hold up small ones',
+        b1.state === 'reading' && a1.state === 'ok' && a2.state === 'ok' && order.join() === 's1,s2',
+        [b1.state, a1.state, a2.state, order.join()].join(),
+      );
+      free();
+      await wait(30);
+      is(
+        'and the huge one is finished too',
+        (await q('big')).state === 'ok' && order.join() === 's1,s2,big',
+        order.join(),
+      );
+    }
     const c2 = { mint: 'n', x: null },
       no = X.createXray({
         open: async () => c2,

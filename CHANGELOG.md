@@ -13,3 +13,4 @@ The first day online, in this order:
 - **Locked supply:** a page that ranks Solana coins by what is locked, drawn over time.
 - **Alerts:** a message when a coin you follow bonds, also when the page is closed.
 - **X-ray:** the first 30 buyers of a coin, and who of them is still in.
+- X-ray reads coins with a very long past in a line of their own, so they no longer hold up the others.

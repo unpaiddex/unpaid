@@ -1213,16 +1213,16 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
 
   // ---- x-ray: the first buyers. Live they are written down in book(). For a coin that was made before we looked, the start is read from
   // Solana: every transaction of its curve back to the one that made it, then the first ones in full. Whole or not at all.
-  const readStart = async (c) => {
+  const readStart = async (c, from) => {
     const addr = P.curveOf(c.mint);
-    let all = [],
-      before;
-    for (let i = 0; ; i++) {
+    let { all = [], before, i = 0 } = from || {};
+    for (; ; i++) {
       if (i === 120) return 'many';
+      if (i === 6 && !from) return { more: () => readStart(c, { all, before, i }) };
       const l = await rpc.call(
         'getSignaturesForAddress',
         [addr, { limit: 1000, commitment: 'confirmed', ...(before && { before }) }],
-        { lo: true, until: 20e3, ...(c.readTry && { only: 'mainnet-beta' }) },
+        { lo: !!from, until: 20e3, ...(c.readTry && { only: 'mainnet-beta' }) },
       );
       all = [...all.slice(-1000), ...l]; // only the oldest ones are needed
       if (l.length < 1000) break;
@@ -1241,7 +1241,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
             rpc.call(
               'getTransaction',
               [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }],
-              { lo: true, until: 25e3 },
+              { lo: !!from, until: 25e3 },
             ),
           ),
         );
@@ -1275,7 +1275,8 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
     if (!made) {
       if (!c.readTry) {
         c.readTry = true;
-        return readStart(c);
+        const again = () => readStart(c, { i: 0 });
+        return from ? again() : { more: again };
       }
       throw new Error('the start is not there');
     } // a server that forgot old transactions

@@ -97,21 +97,27 @@ export const row = (x, i) => {
 };
 
 // What both engines do when somebody opens an X-ray: take the list (or have it read), ask the chain what those wallets hold right now.
-// fill(c) reads the start of a coin we did not see; it gives back a list, or a word that says why not. hold(c, wallets) gives the coins of each wallet.
+// fill(c) reads the start of a coin we did not see; it gives back a list, a word that says why not, or { more } when there is a lot to read:
+// that part waits in a line of its own, so that one huge coin does not hold up all the small ones. hold(c, wallets) gives the coins of each wallet.
 export const createXray = ({ open, fill, hold, supply, log, wait = 1500 }) => {
   const held = new Map(),
     busy = new Map(),
-    no = new Map();
-  let line = Promise.resolve(),
-    waiting = 0;
+    no = new Map(),
+    lines = { quick: Promise.resolve(), slow: Promise.resolve() };
+  let waiting = 0;
+  const turn = (l, f) => {
+    const p = lines[l].then(f);
+    lines[l] = p.catch(() => {});
+    return p;
+  };
   const read = (c) => {
     if (busy.has(c.mint)) return busy.get(c.mint);
     const n = no.get(c.mint);
     if (n?.until > Date.now()) return Promise.resolve(n.why);
-    if (waiting >= 12) return Promise.resolve('busy');
+    if (waiting >= 30) return Promise.resolve('busy');
     waiting++;
-    const p = line
-      .then(() => fill(c))
+    const p = turn('quick', () => fill(c))
+      .then((v) => (v?.more ? turn('slow', v.more) : v))
       .catch((e) => {
         log('x-ray', c.mint, e.message);
         return 'failed';
@@ -133,7 +139,6 @@ export const createXray = ({ open, fill, hold, supply, log, wait = 1500 }) => {
         waiting--;
       });
     busy.set(c.mint, p);
-    line = p.catch(() => {});
     return p;
   };
   const balances = async (c, w) => {
