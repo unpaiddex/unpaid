@@ -2,6 +2,14 @@
 
 You don't have to believe anything we say. Here is how to check it, and where checking ends.
 
+Get a copy first. You need [Node.js](https://nodejs.org) 22.13 or newer:
+
+```sh
+git clone https://github.com/unpaiddex/unpaid.git
+cd unpaid
+npm ci
+```
+
 ## 1. Is the website made of this code?
 
 ```sh
