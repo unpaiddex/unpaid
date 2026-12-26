@@ -11,7 +11,8 @@ export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
 export const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
   TOKEN22 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
   META = 'metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s';
-const P = (k) => new PublicKey(k),
+const ATA = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'),
+  P = (k) => new PublicKey(k),
   key = Object.fromEntries([PUMP, AMM, META, WSOL].map((k) => [k, P(k)]));
 export const b58 = (b) => bs58.encode(b);
 const pda = (prog, ...seeds) =>
@@ -21,8 +22,12 @@ const pda = (prog, ...seeds) =>
   )[0];
 export const curveOf = (mint) => pda(PUMP, 'bonding-curve', P(mint).toBuffer()).toBase58();
 export const metaOf = (mint) => pda(META, 'metadata', key[META].toBuffer(), P(mint).toBuffer()).toBase58();
+export const ataOf = (mint, owner, program) =>
+  PublicKey.findProgramAddressSync([P(owner).toBuffer(), P(program).toBuffer(), P(mint).toBuffer()], ATA)[0].toBase58();
 export const authOf = (mint) => pda(PUMP, 'pool-authority', P(mint).toBuffer());
 // The one pool a coin moves to when its curve is full. Pools made by anybody else are not used for prices.
+// pump.fun's own bot in mayhem mode. It is given a billion extra coins at the launch and trades them itself: not a buyer (seen on 26 December 2026)
+export const BOT = 'BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s';
 export const lpOf = (pool) => pda(AMM, 'pool_lp_mint', P(pool).toBuffer()).toBase58(); // made together with the pool, hardly touched afterwards
 export const poolOf = (mint, quote = WSOL) =>
   pda(AMM, 'pool', Buffer.from([0, 0]), authOf(mint).toBuffer(), P(mint).toBuffer(), P(quote).toBuffer()).toBase58();
@@ -228,17 +233,17 @@ function swap(r, buy) {
   e.before = [base, quote];
   return e.pool && e.rToken > 0 && e.vQuote > 0 ? e : null;
 }
-const decode = (prog, b64) => {
-  const b = Buffer.from(b64, 'base64');
-  if (b.length < 40) return null;
-  const f = read[prog]?.[b.toString('hex', 0, 8)];
-  if (!f) return null;
-  try {
-    return f(new R(b, 8));
-  } catch {
-    return null;
-  }
-};
+const decode = (prog, b64) => decodeBytes(prog, Buffer.from(b64, 'base64')),
+  decodeBytes = (prog, b) => {
+    if (b.length < 40) return null;
+    const f = read[prog]?.[b.toString('hex', 0, 8)];
+    if (!f) return null;
+    try {
+      return f(new R(b, 8));
+    } catch {
+      return null;
+    }
+  };
 
 // Goes through the log lines of one transaction and keeps track of WHICH program is speaking.
 // Another program can print the same bytes; only lines printed while pump or PumpSwap itself runs count.
@@ -272,6 +277,37 @@ export function parseLogs(logs) {
   }
   return out;
 }
+
+// Solana cuts the messages of a transaction off after 10,000 letters: with three buyers in one transaction the last one can be missing.
+// pump.fun also writes every trade as a call to itself inside the transaction, and those are never cut. Only its own events, in order.
+const SELF = 'e445a52e51cb9a1d';
+export function parseCalls(tx) {
+  const out = [],
+    k = [
+      ...(tx?.transaction?.message?.accountKeys || []),
+      ...(tx?.meta?.loadedAddresses?.writable || []),
+      ...(tx?.meta?.loadedAddresses?.readonly || []),
+    ];
+  for (const g of tx?.meta?.innerInstructions || [])
+    for (const i of g.instructions || []) {
+      if (k[i.programIdIndex] !== PUMP) continue;
+      let b;
+      try {
+        b = Buffer.from(bs58.decode(i.data));
+      } catch {
+        continue;
+      }
+      if (b.length < 48 || b.toString('hex', 0, 8) !== SELF) continue;
+      const e = decodeBytes(PUMP, b.subarray(8));
+      if (e) out.push(e);
+    }
+  return out;
+}
+/** Everything pump.fun did in a transaction that we have as a whole. */
+export const parseTx = (tx) => {
+  const l = parseLogs(tx?.meta?.logMessages);
+  return l.cut ? parseCalls(tx) : l;
+};
 
 export const readCurve = (b) => {
   if (!b || b.length < 81 || b.toString('hex', 0, 8) !== '17b7f83760d8ac60') return null;

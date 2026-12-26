@@ -7,6 +7,7 @@ import { basename, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isCoin, plain as low } from '../address.mjs';
 import { CHAINS } from '../chains/list.mjs';
+import { CUT, headline, holding, isIn, pack, part, plain as pc, sums } from '../../site/js/xray-pack.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const LET = JSON.parse(readFileSync(join(here, 'letters.json'), 'utf8'));
@@ -197,6 +198,96 @@ export async function picture(c, img, at) {
     .toBuffer();
 }
 
+// The X-ray as a picture: the coin, half shut and half open, with the first buyers inside. Same places and same sums as on the page.
+const COIN = { x: 884, y: 288, r: 226 };
+export function xraySvg(c, d, { pic, at = Date.now() } = {}) {
+  const t = sums(d),
+    [n, words] = headline(d, t),
+    who = say(c, at).who,
+    o = [],
+    K = COIN.r / 100,
+    X = (v) => (COIN.x + v * K).toFixed(1),
+    Y = (v) => (COIN.y + v * K).toFixed(1),
+    room = 548;
+  o.push(`<rect width="${W}" height="${H}" fill="${C.bg}"/>`);
+  const [name, big] = fit(who, room, 56, 34, 'b', -14);
+  o.push(draw(name, 70, 116, big, C.text, { track: -14 }));
+  const size = 64,
+    lines = [[]];
+  for (const w of [n, ...words.split(' ')]) {
+    const l = lines.at(-1);
+    if (l.length && width([...l, w].join(' '), size, 'b', -16) > room) lines.push([w]);
+    else l.push(w);
+  }
+  lines.forEach((l, i) => {
+    const y = 222 + i * 70,
+      s = l.join(' ');
+    o.push(draw(s, 70, y, size, C.text, { track: -16 }));
+    if (!i) o.push(draw(n, 70, y, size, C.on, { track: -16 }));
+  });
+  const y1 = 222 + lines.length * 70 + 2,
+    hold = holding(t).split(', ');
+  o.push(
+    draw(`${d.read ? 'At the start' : 'At most'} they held ${pc(t.top)}.`, 71, y1, 29, C.dim, { f: 'm' }),
+    draw(`They hold ${hold[0]} now${hold[1] ? ', ' + hold[1] : ''}.`, 71, y1 + 40, 29, C.dim, { f: 'm' }),
+  );
+  o.push(
+    `<defs><clipPath id="r"><rect x="${X(CUT)}" y="0" width="700" height="${H}"/></clipPath><clipPath id="l"><rect x="0" y="0" width="${X(CUT)}" height="${H}"/></clipPath></defs>`,
+  );
+  if (!pic)
+    o.push(
+      `<g clip-path="url(#l)"><circle cx="${COIN.x}" cy="${COIN.y}" r="${COIN.r}" fill="${C.text}"/><circle cx="${COIN.x}" cy="${COIN.y}" r="${COIN.r - 22}" fill="none" stroke="${C.bg}" stroke-opacity=".14" stroke-width="5"/></g>`,
+    );
+  o.push(
+    `<g clip-path="url(#r)"><circle cx="${COIN.x}" cy="${COIN.y}" r="${COIN.r - 3}" fill="#0D1110" stroke="${C.on}" stroke-width="6"/></g>`,
+  );
+  pack(d.list).forEach((p, i) => {
+    if (!p) return;
+    const x = d.list[i],
+      r = p.r * K,
+      q = part(x),
+      full = q > 0.985;
+    o.push(
+      `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${(r - 1.7).toFixed(1)}" fill="none" stroke="${full ? C.on : isIn(x) ? '#2C7A50' : '#59615E'}" stroke-width="3.4"/>`,
+    );
+    if (q)
+      o.push(
+        `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${(r * Math.max(0.12, Math.sqrt(q))).toFixed(1)}" fill="${C.on}"/>`,
+      );
+  });
+  o.push(
+    `<rect x="${(COIN.x + CUT * K - 3.5).toFixed(1)}" y="26" width="7" height="506" rx="3.5" fill="${C.on}"/>`,
+    `<path d="M0 556H${W}" stroke="${C.line}" stroke-width="2"/>`,
+    draw(`X-ray at ${stamp(at)}`, 72, 602, 24, C.dim, { f: 'm' }),
+    `<svg x="${W - 72 - 153}" y="572" width="153" height="36" viewBox="0 -75 416.4 98">${LOGO}</svg>`,
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${o.join('')}</svg>`;
+}
+export async function xrayPicture(c, d, img, at) {
+  let pic = null;
+  const side = COIN.r * 2,
+    cut = Math.round(COIN.r + (CUT * COIN.r) / 100 - 3);
+  if (img)
+    try {
+      const mask = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}"><defs><clipPath id="l"><rect width="${cut}" height="${side}"/></clipPath></defs><circle cx="${COIN.r}" cy="${COIN.r}" r="${COIN.r}" fill="#fff" clip-path="url(#l)"/></svg>`,
+      );
+      pic = await sharp(img, { limitInputPixels: 2e7, failOn: 'error' })
+        .resize(side, side, { fit: 'cover' })
+        .flatten({ background: '#161A19' })
+        .ensureAlpha()
+        .composite([{ input: mask, blend: 'dest-in' }])
+        .png()
+        .toBuffer();
+    } catch {
+      pic = null;
+    }
+  const base = sharp(Buffer.from(xraySvg(c, d, { pic: !!pic, at })));
+  return (pic ? base.composite([{ input: pic, left: COIN.x - COIN.r, top: COIN.y - COIN.r }]) : base)
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
 const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export async function create(ctx) {
   const { engine, http, dataDir, siteDir, mods, settings } = ctx,
@@ -231,11 +322,15 @@ export async function create(ctx) {
       return null;
     }
   };
-  const make = async (mint) => {
+  const make = async (mint, ray) => {
     const c = await engine.coin(mint);
     if (!c) return null;
     for (const m of Object.values(mods)) m.decorate?.(c);
     if (c.hidden) return null;
+    if (ray) {
+      const d = await ctx.xray?.(mint);
+      if (d?.state === 'ok' && d.list.length) return xrayPicture(c, d, await logo(c.img), d.at || Date.now());
+    } // not read yet: the normal picture of the coin
     c.facts =
       mods.locks && c.dex
         ? await Promise.race([mods.locks.get(mint).catch(() => null), new Promise((r) => setTimeout(r, 1200, null))])
@@ -247,47 +342,55 @@ export async function create(ctx) {
     return picture(c, await logo(c.img), now || Date.now());
   };
   const plain = (req, res) => http.file(req, res, siteDir, 'img/brand/og.png');
-  const handler = async (req, res, { params }) => {
-    const mint = low(params.mint);
-    if (!isCoin(mint)) throw http.fail(404, 'Not here.');
-    let k = kept.get(mint);
-    if (!k || k.until < Date.now()) {
-      let job = busy.get(mint);
-      if (!job) {
-        job = turn(() => make(mint))
-          .catch((e) => {
-            if (e.message !== 'full') ctx.log('card', e.message);
-            return null;
-          })
-          .finally(() => busy.delete(mint));
-        busy.set(mint, job);
+  const handler =
+    (ray) =>
+    async (req, res, { params }) => {
+      const mint = low(params.mint),
+        key = (ray ? 'x' : '') + mint;
+      if (!isCoin(mint)) throw http.fail(404, 'Not here.');
+      let k = kept.get(key);
+      if (!k || k.until < Date.now()) {
+        let job = busy.get(key);
+        if (!job) {
+          job = turn(() => make(mint, ray))
+            .catch((e) => {
+              if (e.message !== 'full') ctx.log('card', e.message);
+              return null;
+            })
+            .finally(() => busy.delete(key));
+          busy.set(key, job);
+        }
+        const png = await job;
+        k = { png, until: Date.now() + (png ? (ray ? 25e3 : 60e3) : 10e3) };
+        kept.delete(key);
+        kept.set(key, k);
+        while (kept.size > 120) kept.delete(kept.keys().next().value);
       }
-      const png = await job;
-      k = { png, until: Date.now() + (png ? 60e3 : 10e3) };
-      kept.delete(mint);
-      kept.set(mint, k);
-      while (kept.size > 120) kept.delete(kept.keys().next().value);
-    }
-    if (!k.png) return plain(req, res);
-    res.writeHead(200, {
-      ...http.HEAD,
-      'content-type': 'image/png',
-      'content-length': k.png.length,
-      'cache-control': 'public, max-age=60',
-    });
-    res.end(req.method === 'HEAD' ? undefined : k.png);
-  };
+      if (!k.png) return plain(req, res);
+      res.writeHead(200, {
+        ...http.HEAD,
+        'content-type': 'image/png',
+        'content-length': k.png.length,
+        'cache-control': 'public, max-age=60',
+      });
+      res.end(req.method === 'HEAD' ? undefined : k.png);
+    };
   return {
-    routes: [{ method: 'GET', path: '/card/:mint.png', limit: [60, 60], handler }],
+    routes: [
+      { method: 'GET', path: '/card/:mint.png', limit: [60, 60], handler: handler(false) },
+      { method: 'GET', path: '/card/x/:mint.png', limit: [60, 60], handler: handler(true) },
+    ],
     // tags for /c/<mint>, so the link shows the picture on X, Telegram and Discord
-    head(c) {
+    head(c, ray) {
       const s = say(c),
-        title = `${s.who} ${s.line.join(' ')}`,
+        title = ray ? `X-ray of ${s.who}` : `${s.who} ${s.line.join(' ')}`,
         v = money(c.mcap),
-        url = `${site}/c/${c.mint}`;
-      const text = `${v ? `Market value ${v} at ${stamp(Date.now())}. ` : ''}${c.chain && c.chain !== 'sol' ? `On ${CHAINS[c.chain]?.name}. Chart, trades and links on one page.` : 'Chart, trades, holders and links on one page.'} ${s.paid ? 'Somebody paid $10 on Unpaid to open this dex before the bond. That says nothing about the coin.' : 'Every coin that bonds gets its own dex. Free.'}`;
+        url = `${site}/${ray ? 'x' : 'c'}/${c.mint}`;
+      const text = ray
+        ? 'Who bought first, who is still in and who has left. Read from the chain, on Unpaid.'
+        : `${v ? `Market value ${v} at ${stamp(Date.now())}. ` : ''}${c.chain && c.chain !== 'sol' ? `On ${CHAINS[c.chain]?.name}. Chart, trades and links on one page.` : 'Chart, trades, holders and links on one page.'} ${s.paid ? 'Somebody paid $10 on Unpaid to open this dex before the bond. That says nothing about the coin.' : 'Every coin that bonds gets its own dex. Free.'}`;
       // X keeps a picture for days: a new address when the coin bonds or its dex is paid, and every ten minutes
-      const img = `${site}/card/${c.mint}.png?v=${c.dex ? 'd' : c.dexPaid ? 'p' : 'c'}${Math.floor(Date.now() / 6e5)}`;
+      const img = `${site}/card/${ray ? 'x/' : ''}${c.mint}.png?v=${c.dex ? 'd' : c.dexPaid ? 'p' : 'c'}${Math.floor(Date.now() / 6e5)}`;
       return (
         [
           ['name', 'description', text],

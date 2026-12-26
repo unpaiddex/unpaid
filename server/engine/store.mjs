@@ -6,6 +6,7 @@ export function createStore(db, log) {
   CREATE TABLE IF NOT EXISTS eng_c15(id INT, t INT, o REAL, h REAL, l REAL, c REAL, v REAL, b INT, s INT, PRIMARY KEY(id,t)) WITHOUT ROWID;
   CREATE TABLE IF NOT EXISTS eng_trades(id INTEGER PRIMARY KEY, j TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS eng_users(id INTEGER PRIMARY KEY, b BLOB NOT NULL);
+  CREATE TABLE IF NOT EXISTS eng_first(id INTEGER PRIMARY KEY, j TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS eng_sol(t INTEGER PRIMARY KEY, usd REAL);
   CREATE TABLE IF NOT EXISTS eng_creators(creator TEXT PRIMARY KEY, coins INT, bonded INT, at INT) WITHOUT ROWID;
   CREATE TABLE IF NOT EXISTS eng_pools(pool TEXT PRIMARY KEY, mint TEXT) WITHOUT ROWID;
@@ -24,6 +25,8 @@ export function createStore(db, log) {
     gtr: q('SELECT j FROM eng_trades WHERE id=?'),
     us: q('INSERT OR REPLACE INTO eng_users VALUES(?,?)'),
     gus: q('SELECT b FROM eng_users WHERE id=?'),
+    fi: q('INSERT OR REPLACE INTO eng_first VALUES(?,?)'),
+    gfi: q('SELECT j FROM eng_first WHERE id=?'),
     sol: q('INSERT OR REPLACE INTO eng_sol VALUES(?,?)'),
     gsol: q('SELECT t,usd FROM eng_sol WHERE t<=? ORDER BY t DESC LIMIT 1'),
     cr: q(
@@ -71,10 +74,11 @@ export function createStore(db, log) {
     };
     some('DELETE FROM eng_c1 WHERE (id,t) IN (SELECT id,t FROM eng_c1 WHERE t<? LIMIT 20000)', s - d1);
     some('DELETE FROM eng_c15 WHERE (id,t) IN (SELECT id,t FROM eng_c15 WHERE t<? LIMIT 20000)', s - 60 * 86400);
-    db.prepare('DELETE FROM eng_trades WHERE id IN (SELECT id FROM eng_coins WHERE (dex=0 AND at<?) OR at<?)').run(
-      now - 2 * 864e5,
-      now - 60 * 864e5,
-    );
+    for (const t of ['eng_trades', 'eng_first'])
+      db.prepare(`DELETE FROM ${t} WHERE id IN (SELECT id FROM eng_coins WHERE (dex=0 AND at<?) OR at<?)`).run(
+        now - 2 * 864e5,
+        now - 60 * 864e5,
+      );
     db.prepare('DELETE FROM eng_users WHERE id NOT IN (SELECT id FROM eng_coins WHERE at>=?)').run(now - 2 * 36e5); // only the last hour counts
     db.prepare('DELETE FROM eng_coins WHERE dex=0 AND at<?').run(now - 2 * 864e5);
     db.prepare('DELETE FROM eng_sol WHERE t<?').run(s - 90 * 86400);

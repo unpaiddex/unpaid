@@ -27,6 +27,7 @@ Screeners ask you to trust their numbers. We would rather have you check them.
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **The race**        | The front page. Coins closest to their bond run live towards the line. Follow one with a tap.                            |
 | **A dex per coin**  | Opens when the coin bonds. Chart from one second to one day, trades, holders, what is locked and burned.                 |
+| **X-ray**           | The first 30 buyers of a coin: what they bought, who is still in and who left.                                           |
 | **Locked supply**   | [Which coins have supply locked](https://unpaiddex.fun/locked), how much of it the creator locked, and the day it opens. |
 | **Alerts**          | A message from your browser when a coin you follow bonds, also when the page is closed. No account.                      |
 | **Six chains**      | Solana (pump.fun), and coins of the launchpad Flap on BNB Chain, Base, Robinhood Chain, X Layer and Monad.               |

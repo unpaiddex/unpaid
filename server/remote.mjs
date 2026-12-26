@@ -42,6 +42,7 @@ export async function create({ from, log }) {
     candles: (m, tf, to, limit) => get(`/coin/${m}/candles`, { tf, to, limit }).then((r) => r || []),
     trades: (m, limit) => get(`/coin/${m}/trades`, { limit }).then((r) => r || []),
     holders: (m) => get(`/coin/${m}/holders`),
+    xray: (m) => get(`/coin/${m}/xray`),
     search: (q) => get('/search', { q }).then((r) => r || []),
     on: (e, f) => {
       subs[e]?.add(f);

@@ -3,6 +3,7 @@
 import { Table, bigger, W } from '../engine/table.mjs';
 import { createStore } from '../engine/store.mjs';
 import { clean } from '../engine/meta.mjs';
+import * as X from '../engine/first.mjs';
 import { asker, hex } from './ask.mjs';
 import * as F from './flap.mjs';
 
@@ -170,6 +171,8 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
       }
     } else if (c.mins.sum(Math.floor((now() - H) / MIN), 6) + c.mins.sum(Math.floor((now() - H) / MIN), 7) > 0)
       c.whoFrom = now();
+    const f = S.gfi.get(row.id);
+    if (f && (c.x = X.load(f.j)) && c.x.at < whole) X.stop(c.x);
     if (c.seen < whole && c.last < whole - 2 * MIN) c.hole = whole;
     coins.set(c.mint, c);
     if (c.main && !pools.has(c.main)) pools.set(c.main, { mint: c.mint, upTo: c.upTo });
@@ -315,6 +318,7 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
     lastTrade = Math.max(lastTrade, t);
     if (caught) nTrades++;
     if (user === c.creator || user === c.launcher) buy ? (c.got += tokens) : (c.sold += tokens);
+    X.note(c.x, user, buy, e.t, e.block, tokens, money);
     const tr = {
       sig: e.tx,
       t,
@@ -461,6 +465,7 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
       seen: t,
       fromBirth: true,
       last: t,
+      x: X.begin(e.block),
     });
     coins.set(e.coin, c);
     changed.add(c);
@@ -541,7 +546,10 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
         for (const a of l) {
           const p = pools.get(a),
             c = coins.get(p.mint);
-          if (c && p.upTo < from - 1) c.hole = t - (to - from) * cfg.block * 1000;
+          if (c && p.upTo < from - 1) {
+            c.hole = t - (to - from) * cfg.block * 1000;
+            X.stop(c.x);
+          }
         }
       for (let a = from; a <= to; a += cfg.poolSpan) {
         const end = Math.min(to, a + cfg.poolSpan - 1),
@@ -610,7 +618,10 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
           .catch(() => now() - cfg.back * cfg.block * 1000);
         store.kv('whole', (whole = t));
         if (!since) store.kv('since', (since = t));
-        for (const c of coins.values()) c.hole = t;
+        for (const c of coins.values()) {
+          c.hole = t;
+          X.stop(c.x);
+        }
       }
       const far = head - last > cfg.span * 6 && (cfg.deep || cfg.deepSpan),
         span = far ? cfg.deepSpan : cfg.span;
@@ -627,7 +638,10 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
             const t = now() - cfg.span * cfg.block * 1000;
             store.kv('whole', (whole = t));
             store.kv('since', (since = t));
-            for (const c of coins.values()) c.hole = t;
+            for (const c of coins.values()) {
+              c.hole = t;
+              X.stop(c.x);
+            }
             break;
           }
           await wait((far ? 4000 : 1500) * bad);
@@ -923,6 +937,42 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
       return v;
     };
 
+  // ---- x-ray: the first buyers of a coin that was made before this was built. We know the transaction that made it, so its first records can be read again.
+  const readStart = async (c) => {
+    if (!c.tx0) return 'unseen';
+    const a = cfg.deep ? deep : ask,
+      r = await calls.call('eth_getTransactionReceipt', [c.tx0]),
+      b0 = parseInt(r?.blockNumber, 16);
+    if (!(b0 > 0)) throw new Error('its first transaction is not there');
+    const x = X.begin(b0),
+      head = last;
+    let from = b0,
+      n = 0;
+    while (from <= head && x.w.length < X.MAX) {
+      if (n++ === 25) {
+        x.end = true;
+        break;
+      }
+      const to = Math.min(head, from + cfg.span),
+        l = (await logs(a, { address: cfg.portal, topics: [F.PORTAL] }, from, to)).filter((e) => e.coin === c.mint);
+      l.sort((a, b) => a.block - b.block || a.i - b.i);
+      if (n === 1 && !l.some((e) => e.kind === 'create')) throw new Error('its start is not there');
+      for (const e of l)
+        if (e.kind === 'buy' || e.kind === 'sell') X.note(x, e.user, e.kind === 'buy', e.t, e.block, e.tokens, null);
+      from = to + 1;
+      if (from <= head) await wait(cfg.pause || 120);
+    }
+    x.read = true;
+    x.end ||= x.w.length < X.MAX && c.dex;
+    return x;
+  };
+  const hold = async (c, w) =>
+    (await calls.many(w.map((a) => [c.mint, F.sel('balanceOf(address)') + F.pad(a)]))).map((r) => {
+      const v = F.val(r);
+      if (v == null) throw new Error('no balance');
+      return v;
+    });
+
   // ---- what goes out (the same sums as for Solana)
   const covered = (c, ms, t) =>
     (c.fromBirth && (!c.hole || c.hole < t - ms)) || Math.max(c.seen, c.hole || 0) <= t - ms;
@@ -1065,6 +1115,17 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
     if (cache.size > 60) cache.clear();
     return v;
   };
+  const xray = X.createXray({
+    open,
+    fill: offline ? null : readStart,
+    hold: offline
+      ? async () => {
+          throw new Error('offline');
+        }
+      : hold,
+    supply: () => F.ALL,
+    log,
+  });
   const candles = async (mint, tf = '1m', to, limit = 500) => {
     const c = get(mint);
     if (!c) return [];
@@ -1132,6 +1193,7 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
             Math.round(c.last || now()),
             JSON.stringify(o),
           ).id;
+          if (c.x?.dirty) S.fi.run(c.id, X.save(c.x));
         }
       });
   const writeCandles = (list, all) =>
@@ -1312,6 +1374,7 @@ export async function create({ id, cfg, db, log: say, meta, usd, offline = false
     candles,
     search,
     gone,
+    xray,
     peek: (mint) => {
       const c = get(mint);
       return fine(c || {}) ? view(c) : null;

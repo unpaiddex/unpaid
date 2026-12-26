@@ -85,6 +85,7 @@ const stars = () => {
 };
 const I = {
   // own small icons, 20 x 20
+  ray: 'M9 3.6a6.6 6.6 0 100 12.8M9 1.5v17M13 5.2h.01M16 8.4h.01M12.8 10h.01M16 12h.01M13 14.8h.01',
   x: 'M4 4l12 12M16 4L4 16',
   tg: 'M17 4L3 9.6l4.8 1.9L15 6l-5.6 6.8 5.2 3.7L17 4zM7.8 11.5V16l2.1-2.6',
   web: 'M10 3a7 7 0 100 14 7 7 0 000-14zM3 10h14M10 3c2.2 2 3 4.4 3 7s-.8 5-3 7c-2.2-2-3-4.4-3-7s.8-5 3-7z',
@@ -127,8 +128,15 @@ const linkRow = () => {
     toast(has ? 'Taken off your list' : 'Kept in your list on this device');
   });
   star.setAttribute('aria-pressed', String(kept));
+  const ray = el(
+    'button',
+    { id: 'toxray', type: 'button', title: 'See who bought first and who is still in', onclick: () => toXray(true) },
+    icon('ray'),
+    'X-ray',
+  );
   $('#links').replaceChildren(
     ...[
+      ray,
       go(L.x, 'x', 'X'),
       go(L.tg, 'tg', 'Telegram'),
       go(L.web, 'web', 'Website'),
@@ -385,6 +393,7 @@ const flush = () => {
   }
   if (l.length) {
     chart.trades(l);
+    ray?.trades(l);
     if (mine) for (const t of l) mine.vol += t.usd || 0;
     list.add(l, true);
     let t = null;
@@ -606,9 +615,33 @@ addEventListener('unpaid:info', (e) => {
 
 // ---------- tabs, the word "dex paid", the buy sheet on the phone
 $('#addr').onclick = () => copy(mint, 'Address copied');
+// the X-ray is only loaded and kept fresh while somebody looks at it
+let ray = null,
+  rayAsked = null;
+const xray = async (on) => {
+  if (!on) return ray?.hide();
+  rayAsked ||= import('./xray.js');
+  try {
+    const m = await rayAsked;
+    ray ||= m.mountXray($('#xray'), { mint, coin: () => C });
+    if ($('#xray').classList.contains('on')) ray.show();
+  } catch {
+    rayAsked = null;
+    toast('The X-ray did not load. Try once more.', true);
+  }
+};
+const toXray = (go) => {
+  $('#tabs [data-t=xray]').click();
+  if (go)
+    $('#lists').scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+};
 $('#tabs').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (C) xray(b.dataset.t === 'xray');
   for (const x of $('#tabs').children) x.setAttribute('aria-selected', x === b);
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === b.dataset.t));
   body.classList.toggle('notrades', b.dataset.t !== 'trades');
@@ -841,6 +874,8 @@ const frames = (start) => {
   list.add(F);
   list.draw(true);
   soon();
+  if (location.pathname.startsWith('/x/')) toXray(true);
+  else if ($('#xray').classList.contains('on')) xray(true);
   setInterval(() => {
     if (!document.hidden && Date.now() - heard > 14e3) lost();
   }, 3000); // a stream can also go quiet without an error

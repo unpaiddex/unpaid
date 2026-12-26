@@ -122,6 +122,7 @@ export async function create({ ctx, sol, log, only = Object.keys(CHAINS) }) {
     candles: (m, ...a) => to(m, (e, m) => e.candles(m, ...a), []),
     trades: (m, ...a) => to(m, (e, m) => e.trades(m, ...a), []),
     holders: (m) => to(m, (e, m) => e.holders(m), null),
+    xray: (m) => to(m, (e, m) => e.xray(m), null),
     gone: (m) => to(m, (e, m) => e.gone?.(m) ?? null, null),
     peek: (m) => to(m, (e, m) => e.peek?.(m), null),
     keep: (m) => to(m, (e, m) => e.keep?.(m)),

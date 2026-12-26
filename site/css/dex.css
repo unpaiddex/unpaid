@@ -1147,3 +1147,276 @@ body.offsol:not(.whole) #trade {
   width: 100%;
   border-radius: 8px;
 }
+
+/* X-ray: the coin is open on the right, the wallets inside are circles */
+#xray {
+  padding-top: 14px;
+  min-height: 720px;
+}
+#xray .empty.busy:after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from {
+    transform: scale(0.5);
+  }
+}
+.xr {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 0 44px;
+  align-items: center;
+}
+.xpic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+.xr .coinface {
+  fill: var(--panel);
+}
+.xr .letter {
+  fill: var(--dim);
+  font: 600 92px var(--font-ui);
+}
+.shell {
+  fill: #0d1110;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+.beam rect {
+  fill: var(--accent);
+}
+.b {
+  cursor: pointer;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.b circle {
+  vector-effect: non-scaling-stroke;
+}
+.ring {
+  fill: transparent;
+  stroke: #59615e;
+  stroke-width: 2.6px;
+  transition: stroke 0.3s;
+}
+.disc {
+  fill: var(--accent);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.b.in:not(.full) .ring {
+  stroke: #2c7a50;
+}
+.b.full .ring {
+  stroke: var(--accent);
+}
+.b.on .ring,
+.b.full.on .ring {
+  stroke: var(--text);
+  stroke-width: 4px;
+}
+.xh {
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.xh b {
+  color: var(--accent);
+  font-weight: 650;
+}
+.xf {
+  margin: 18px 0 20px;
+  max-width: 440px;
+}
+.xr .btn {
+  border-radius: 8px;
+}
+.xs {
+  grid-column: 1/-1;
+  min-height: 44px;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.xt {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+}
+.xt th {
+  height: 36px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dim);
+  text-align: left;
+}
+.xt th.r {
+  text-align: right;
+}
+.xt td {
+  height: 40px;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xt .i {
+  width: 34px;
+  color: var(--dim);
+}
+.xt th:nth-child(2) {
+  width: 19%;
+}
+.xt th:nth-child(3) {
+  width: 17%;
+}
+.xt th:last-child {
+  width: 28%;
+}
+.xt .now {
+  color: var(--dim);
+}
+.xt .now.up {
+  color: var(--up);
+}
+.xt tr.on td {
+  background: var(--panel);
+}
+.xt a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.xt .cr {
+  font-weight: 600;
+}
+.nopaid .paid {
+  display: none;
+}
+.xn {
+  margin-top: 14px;
+  max-width: 760px;
+}
+#toxray {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-right: 6px;
+  padding: 0 13px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#toxray:hover {
+  background: var(--line);
+}
+#toxray svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+@media (max-width: 1180px) {
+  .xr {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 0 28px;
+  }
+  .xh {
+    font-size: 25px;
+  }
+}
+@media (max-width: 900px) {
+  #xray {
+    padding-top: 10px;
+  }
+  .xr {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .xpic {
+    order: 1;
+    max-width: 360px;
+    width: 88%;
+    margin: 6px auto 0;
+  }
+  .xs {
+    order: 2;
+    margin-top: 8px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    min-height: 42px;
+  }
+  .xw {
+    order: 3;
+    margin-top: 10px;
+  }
+  .xf {
+    max-width: none;
+    margin: 12px 0 14px;
+  }
+  .xr .btn {
+    flex: 1;
+    min-height: 48px;
+  }
+  .xt .paid {
+    display: none;
+  }
+  .xt {
+    font-size: 13px;
+  }
+  .xt td {
+    height: 44px;
+  }
+  .xt .i {
+    width: 22px;
+  }
+  .xt th:nth-child(2) {
+    width: 25%;
+  }
+  .xt th:nth-child(3) {
+    width: 24%;
+  }
+  .xt th:last-child {
+    width: 29%;
+  }
+  #toxray {
+    height: 36px;
+    align-self: center;
+    margin-right: 2px;
+    padding: 0 10px 0 8px;
+    font-size: 13px;
+  }
+}
+#lists {
+  scroll-margin-top: 64px;
+}
+@media (max-width: 900px) {
+  #lists {
+    scroll-margin-top: 92px;
+  }
+}

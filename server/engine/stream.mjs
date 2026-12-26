@@ -87,6 +87,7 @@ export function createStream(urls, { onTx, accounts = [], onAccount, late = () =
       const v = m.params?.result?.value;
       if (!v) return;
       s.last = Date.now();
+      if (!s.first && s.i === main) onGap(0);
       s.first ||= s.last;
       s.slot = Math.max(s.slot, m.params.result.context.slot);
       s.n++;
@@ -167,6 +168,7 @@ export function createStream(urls, { onTx, accounts = [], onAccount, late = () =
             log('stream now from', new URL(s.url).host);
             main = s.i;
             switched = Date.now();
+            onGap(0);
             break;
           }
         }

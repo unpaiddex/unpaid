@@ -135,6 +135,37 @@ A(
   [60, 60],
 );
 
+// X-ray: the first buyers of a coin and what they still hold. Coins they locked away are still theirs, so those are named too.
+ctx.xray = async (mint) => {
+  const d = await engine.xray?.(mint);
+  if (d?.state !== 'ok' || !d.supply) return d;
+  const k = await Promise.race([
+      mods.locks?.get(mint).catch(() => null),
+      new Promise((r) => setTimeout(r, 1200, null)),
+    ]),
+    by = new Map(k?.locked?.by || []);
+  for (const x of d.list) {
+    const n = x.who === 'creator' && k?.locked ? Math.max(by.get(x.w) || 0, k.locked.byCreator) : by.get(x.w);
+    if (n > 0) {
+      x.locked = n;
+      x.lockedPct = (n / d.supply) * 100;
+    }
+  }
+  return d;
+};
+A(
+  '/api/coin/:mint/xray',
+  async (q, s, { params }) => {
+    const m = need(params.mint),
+      c = deco(await engine.coin(m));
+    if (!c || c.hidden) throw fail(404, 'We do not know this coin.');
+    const d = await ctx.xray(m);
+    if (!d) throw fail(503, 'Not here yet.');
+    return { ...d, ago: d.at ? Date.now() - d.at : null };
+  },
+  [60, 60],
+);
+
 // One text for all visitors: only what moves, short numbers. Coins that may be new to a page (close to the bond) come whole.
 const MOVES = [
   'progress',
@@ -255,8 +286,8 @@ for (const [p, f] of [
 ])
   A(p, page(f), [600, 60]);
 const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-A(
-  '/c/:mint',
+const coinPage =
+  (x) =>
   async (req, res, { params }) => {
     const c = deco(await engine.coin(need(params.mint)).catch(() => null));
     await http.file(req, res, site, 'coin.html', {
@@ -264,13 +295,14 @@ A(
       html: (h) =>
         withOwn(h).replace('<!--head-->', () =>
           c
-            ? `<title>${escH(c.symbol)} on UNPAID</title><meta name="coin:img" content="${escH(c.img || '')}">${mods.card?.head?.(c) || ''}`
+            ? `<title>${escH(c.symbol)} on UNPAID</title><meta name="coin:img" content="${escH(c.img || '')}">${mods.card?.head?.(c, x) || ''}`
             : '<title>UNPAID</title>',
         ),
     });
-  },
-  [600, 60],
-);
+  };
+A('/c/:mint', coinPage(false), [600, 60]);
+A('/x/:mint', coinPage(true), [600, 60]); // the same page, opened at its X-ray
+
 http.setFallback(async (req, res, path) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') throw fail(404, 'Not here.');
   const pic = /^\/img\/c\/(0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})(?:-b)?\.webp$/.exec(path);

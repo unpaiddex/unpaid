@@ -84,6 +84,10 @@ export const sum = (locks, t, { supply, creator, decimals = 6 }) => {
     until: Math.max(...live.map((l) => l.end)) * 1000,
     early: Math.floor(add((l) => l.early)),
     where: [...new Set(live.map((l) => l.at))],
+    by: Object.entries(live.reduce((o, l) => ((o[l.by] = (o[l.by] || 0) + l.left / unit), o), {}))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 40)
+      .map(([w, n]) => [w, Math.floor(n)]),
   };
 };
 

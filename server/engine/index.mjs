@@ -7,6 +7,7 @@ import { createSol, SOL_POOLS } from './sol.mjs';
 import { createStore } from './store.mjs';
 import { createMeta, clean } from './meta.mjs';
 import { Table, bigger, W } from './table.mjs';
+import * as X from './first.mjs';
 
 const MIN = 60e3,
   H = 3600e3,
@@ -79,6 +80,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
   }
 
   // ---- one coin
+  const bornWith = (e) => e.supply / 1e6 + (e.mayhem ? 1e9 : 0); // pump.fun's bot gets a second billion at the launch
   const fresh = (mint) => ({
     mint,
     name: null,
@@ -165,6 +167,15 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
     'k0',
     'whoFrom',
   ];
+  // A place where we may have missed trades (the line broke, blocks are missing): lists of first buyers that are not full yet are closed there.
+  let gapAt = Date.now(),
+    gaps = 0,
+    block = 0;
+  const gap = () => {
+    gapAt = Date.now();
+    gaps++;
+    for (const c of coins.values()) X.stop(c.x);
+  };
   const wake = (row) => {
     // back from the disk
     const c = fresh(row.mint);
@@ -194,6 +205,8 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
       }
     } else if (c.mins.sum(Math.floor((now() - H) / MIN), 6) + c.mins.sum(Math.floor((now() - H) / MIN), 7) > 0)
       c.whoFrom = now();
+    const f = S.gfi.get(row.id);
+    if (f && (c.x = X.load(f.j)) && c.x.at < gapAt) X.stop(c.x); // buyers may have come while we were not looking
     if (c.seen < whole && c.last < whole - 2 * MIN) c.hole = whole;
     coins.set(c.mint, c);
     return c;
@@ -348,10 +361,62 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
   };
 
   // ---- trades
+  // The messages of this transaction were cut off (about 15 a minute): for the list of first buyers the whole transaction is asked for, so nobody
+  // is left out who bought at the end of it. When it can not be had, the lists it touched are thrown away and read from the chain when somebody asks.
+  let cuts = 0,
+    cutLost = 0;
+  const addCut = (ev, tx, slot, came) => {
+    const had = ev.filter((e) => e.kind === 'trade').map((e) => `${e.mint} ${e.user} ${e.buy} ${e.tokens}`);
+    for (const e of P.parseCalls(tx)) {
+      if (e.kind !== 'trade' || e.user === P.BOT) continue;
+      const k = had.indexOf(`${e.mint} ${e.user} ${e.buy} ${e.tokens}`);
+      if (k >= 0) {
+        had.splice(k, 1);
+        continue;
+      }
+      const c = coins.get(e.mint);
+      if (!c?.x) continue;
+      const u = quoteUsd(e.quote || c.quote);
+      X.note(
+        c.x,
+        e.user,
+        e.buy,
+        e.t,
+        slot,
+        e.tokens / 1e6,
+        u ? e.quoteAmt * u : null,
+        !(c.x.end && !(c.x.endAt > came)),
+      );
+    }
+  };
+  const mend = async (sg, slot, ev) => {
+    const came = Date.now();
+    cuts++;
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 1500 + i * 3000));
+      const tx = await rpc
+        .call(
+          'getTransaction',
+          [sg, { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }],
+          { until: 15e3 },
+        )
+        .catch(() => null);
+      if (tx?.meta) return addCut(ev, tx, slot, came);
+    }
+    cutLost++;
+    for (const m of new Set(ev.map((e) => e.mint))) {
+      const c = m && coins.get(m),
+        x = c?.x;
+      if (x && !x.read && (x.w.length < X.MAX || slot - x.s <= x.n[(x.w.length - 1) * X.N + 1])) c.x = null;
+    }
+  };
   const changed = new Set();
   const onTx = (sg, logs, slot) => {
     const ev = P.parseLogs(logs);
     lastArrive = Date.now();
+    block = slot;
+    if (ev.cut && !offline && (!ev.length || logs.some((l) => l.startsWith(`Program ${P.PUMP} invoke`))))
+      mend(sg, slot, ev);
     if (!ev.length) return;
     const touched = new Map();
     let i = 0;
@@ -470,6 +535,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
       c.pq = c.vQuote / c.vToken;
       c.price = c.pq * u * 1e6;
     }
+    c.x = X.begin(block, bornWith(e));
     coins.set(e.mint, c);
     changed.add(c);
     bump(e.creator, 1, 0);
@@ -532,6 +598,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
       usd = u ? e.quoteAmt * u : null,
       pq = e.vQuote / e.vToken;
     c.last = Math.max(c.last, t);
+    if (e.user !== P.BOT) X.note(c.x, e.user, e.buy, e.t, block, e.tokens / 1e6, usd);
     if (e.user === c.creator || e.user === c.launcher) {
       if (e.buy) {
         c.got += e.tokens;
@@ -1144,6 +1211,105 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
     return e.p;
   };
 
+  // ---- x-ray: the first buyers. Live they are written down in book(). For a coin that was made before we looked, the start is read from
+  // Solana: every transaction of its curve back to the one that made it, then the first ones in full. Whole or not at all.
+  const readStart = async (c) => {
+    const addr = P.curveOf(c.mint);
+    let all = [],
+      before;
+    for (let i = 0; ; i++) {
+      if (i === 120) return 'many';
+      const l = await rpc.call(
+        'getSignaturesForAddress',
+        [addr, { limit: 1000, commitment: 'confirmed', ...(before && { before }) }],
+        { lo: true, until: 20e3, ...(c.readTry && { only: 'mainnet-beta' }) },
+      );
+      all = [...all.slice(-1000), ...l]; // only the oldest ones are needed
+      if (l.length < 1000) break;
+      before = l.at(-1).signature;
+    }
+    const jobs = all.filter((s) => !s.err).reverse(),
+      x = X.begin(0);
+    let made = false,
+      full = false,
+      n = 0;
+    for (let i = 0; i < jobs.length && !full; i += 8) {
+      if (i >= 400 || (!made && i >= 24)) break;
+      const part = jobs.slice(i, i + 8),
+        txs = await Promise.all(
+          part.map((s) =>
+            rpc.call(
+              'getTransaction',
+              [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }],
+              { lo: true, until: 25e3 },
+            ),
+          ),
+        );
+      if (txs.some((t) => !t)) throw new Error('a transaction is missing');
+      for (let j = 0; j < part.length && !full; j++)
+        for (const e of P.parseTx(txs[j])) {
+          if (e.kind === 'create' && e.mint === c.mint) {
+            made = true;
+            x.s = part[j].slot;
+            x.all = bornWith(e);
+            if (!c.born) c.born = e.t * 1000;
+            c.launcher ||= e.user;
+          }
+          if (!made || e.kind !== 'trade' || e.where === 'pool' || e.mint !== c.mint || e.user === P.BOT) continue;
+          const r = S.gsol.get(e.t),
+            sun = r && e.t - r.t < 900 ? r.usd : null,
+            u = quoteUsd(e.quote, sun);
+          X.note(
+            x,
+            e.user,
+            e.buy,
+            e.t,
+            part[j].slot,
+            e.tokens / 1e6,
+            sun || e.quote !== P.WSOL ? (u ? e.quoteAmt * u : null) : null,
+          );
+          n++;
+          full = x.w.length === X.MAX;
+        }
+    }
+    if (!made) {
+      if (!c.readTry) {
+        c.readTry = true;
+        return readStart(c);
+      }
+      throw new Error('the start is not there');
+    } // a server that forgot old transactions
+    x.read = true;
+    x.end = x.w.length < X.MAX && (c.dex || jobs.length > 400);
+    return x;
+  };
+  const programs = new Map(),
+    hold = async (c, w) => {
+      let p = programs.get(c.mint);
+      if (!p) {
+        const [mb] = await rpc.accounts([c.mint]);
+        p = mb?.owner;
+        if (p !== P.TOKEN && p !== P.TOKEN22) throw new Error('no coin there');
+        if (programs.size > 2000) programs.clear();
+        programs.set(c.mint, p);
+      }
+      const [mb, ...l] = await rpc.accounts([c.mint, ...w.map((a) => P.ataOf(c.mint, a, p))], { until: 8e3 }),
+        out = l.map((b) => (b && b.owner === p ? (P.readAmount(b) || 0) / 1e6 : 0));
+      out.supply = mb ? P.readMint(mb).supply / 1e6 : 0;
+      return out; // how many coins there are right now, after burning
+    };
+  const xray = X.createXray({
+    open,
+    fill: offline ? null : readStart,
+    hold: offline
+      ? async () => {
+          throw new Error('offline');
+        }
+      : hold,
+    supply: (c) => (c.supply ? c.supply / 1e6 : null),
+    log,
+  });
+
   // ---- candles
   const candles = async (mint, tf = '1m', to, limit = 500) => {
     const c = get(mint);
@@ -1207,6 +1373,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
         const o = {};
         for (const k of KEEP) o[k] = c[k];
         c.id = S.put.get(c.mint, +c.dex, c.dexAt, c.symbol, c.name, Math.round(c.last || now()), JSON.stringify(o)).id;
+        if (c.x?.dirty) S.fi.run(c.id, X.save(c.x));
       }
     });
   const writeCandles = (list, all) =>
@@ -1330,7 +1497,8 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
     if (sent.size > 20000) sent.clear();
     emit('tick', out);
   };
-  let stream;
+  let stream,
+    top = 0;
   if (!offline) {
     await sol.start();
     for (const r of S.recent.all(now() - 90 * MIN, 3000)) if (!coins.has(r.mint)) wake(r);
@@ -1340,9 +1508,12 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
       onAccount: sol.put,
       late: () => (lastEvent ? now() - lastEvent : 0),
       onGap: (ms) => {
+        gap();
         if (ms > 2 * MIN) for (const c of coins.values()) c.hole = now();
       },
       onTx: (s, l, sl) => {
+        if (top && sl > top + 5) gap();
+        if (sl > top) top = sl;
         try {
           onTx(s, l, sl);
         } catch (e) {
@@ -1355,6 +1526,9 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
     every(60e3, () => {
       const x = {
         ...stream.stats(),
+        gaps,
+        cuts,
+        cutLost,
         ...meta.stats(),
         rpc: rpc.stats(),
         mem: Math.round(process.memoryUsage().rss / 1e6),
@@ -1420,6 +1594,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
     candles,
     holders,
     search,
+    xray,
     coin: async (mint) => {
       const c = await open(mint);
       if (!c) return null;
@@ -1460,10 +1635,12 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
       dbMb: Math.round(store.size()),
       pools: pools.size,
       unknownPools: unknownPools.size,
+      gaps,
       sol: sol.each(),
     }),
     test: {
       onTx,
+      addCut,
       coins,
       pools,
       setPool,
@@ -1472,6 +1649,7 @@ export async function create({ settings, dataDir, db, log, offline = false }) {
       saveTrades,
       view,
       sol,
+      gap,
       know: (c) => {
         c.known = true;
       },

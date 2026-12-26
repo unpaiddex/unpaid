@@ -1,6 +1,6 @@
 // Runs before the data is here: picture and ticker stand in their place in the first moment, so the logo can glide in from the main screen.
 {
-  const at = /^\/c\/(0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})/i.exec(location.pathname)?.[1],
+  const at = /^\/[cx]\/(0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})/i.exec(location.pathname)?.[1],
     mint = at && /^0x/i.test(at) ? at.toLowerCase() : at,
     logo = document.getElementById('logo'),
     name = document.getElementById('name'),

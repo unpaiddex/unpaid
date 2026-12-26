@@ -12,3 +12,4 @@ The first day online, in this order:
 - **Open source.** Pictures made to use up the server's memory are refused now.
 - **Locked supply:** a page that ranks Solana coins by what is locked, drawn over time.
 - **Alerts:** a message when a coin you follow bonds, also when the page is closed.
+- **X-ray:** the first 30 buyers of a coin, and who of them is still in.

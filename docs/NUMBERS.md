@@ -24,6 +24,14 @@ Flap uses the same contract on BNB Chain, Base, Robinhood Chain, X Layer and Mon
 - **The page of locked supply** goes through the coins one after the other. After a fresh start that takes about an hour, and the page says how many it has checked. Only what is still closed at this moment counts.
 - A lock says nothing about whether a coin is good.
 
+## X-ray
+
+- **First buyers:** the first 30 wallets that bought, in the order of their transactions. For coins we saw from birth we watched them ourselves; for older Solana coins we read the first 400 transactions from the chain, so the list can be shorter, and the page says so.
+- **Bought** counts until a wallet sells for the first time, as a share of all coins that were made.
+- **Together** is the most these wallets held at one moment, not the sum of all they ever bought.
+- **Left** means the wallet no longer holds the coins. It may have sold them or passed them on.
+- On the other chains, coins made before we started to watch have no list.
+
 ## Unknown is unknown
 
 After a fresh start the sums over an hour or a day are a dash until we watched that long. If a source goes silent, another one takes over; if all are late, the page says so and nothing is shown as live.
