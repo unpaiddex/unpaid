@@ -1,0 +1,294 @@
+/* wallet window, used by every page that asks for a wallet */
+.wdlg h2 {
+  margin-bottom: 14px;
+}
+.wlist {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.wdlg .small {
+  font-size: 13px;
+}
+.wbtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+.wbtn:hover {
+  border-color: var(--accent);
+}
+.wbtn img {
+  border-radius: 6px;
+}
+
+/* buy and sell */
+.tp {
+  --c: var(--coin, var(--accent));
+  --ci: var(--coin-ink, var(--accent-ink));
+  font-size: 14px;
+}
+.tp > * + * {
+  margin-top: 12px;
+}
+.tp [hidden] {
+  display: none !important;
+}
+.tp button {
+  cursor: pointer;
+}
+.tp-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+.tp-side {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--dim);
+  font-size: 16px;
+  font-weight: 600;
+}
+.tp-side[aria-selected='true'] {
+  color: var(--text);
+  border-color: var(--c);
+}
+.tp[data-side='sell'] .tp-side[aria-selected='true'] {
+  border-color: var(--down);
+}
+.tp-form {
+  display: grid;
+  gap: 10px;
+}
+.tp-amt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 10px 12px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.tp-amt:focus-within {
+  border-color: var(--c);
+}
+.tp-amt label {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--dim);
+}
+.tp-amt input {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  font: 560 30px/1.25 var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.tp-amt input::placeholder {
+  color: var(--dim);
+}
+.tp-unit {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.tp-have {
+  min-height: 18px;
+  margin-top: -4px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.tp-have:empty {
+  display: none;
+}
+.tp-quick {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.tp-quick button,
+.tp-quick input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 4px;
+  text-align: center;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 500 14px var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.tp-quick input {
+  font-size: 16px;
+}
+.tp-quick input::placeholder {
+  font-size: 14px;
+  color: var(--dim);
+}
+.tp-quick button:hover {
+  border-color: var(--c);
+}
+.tp-quick button[aria-pressed='true'] {
+  border-color: var(--c);
+  color: var(--c);
+}
+.tp-get {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 10px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tp-get p {
+  grid-column: 1/-1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.tp-get strong {
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--c);
+}
+.tp[data-side='sell'] .tp-get strong {
+  color: var(--text);
+}
+.tp-get > .num {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 13px;
+}
+.tp.tp-zero .tp-get :is(strong, p) {
+  color: var(--dim);
+}
+.tp-rows {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+.tp-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tp-rows dt {
+  color: var(--dim);
+}
+.tp-rows dd {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.tp-rows dd dd {
+  display: block;
+}
+.tp-rows .warn dd {
+  color: var(--down);
+}
+.tp-change {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+.tp-change:hover {
+  color: var(--text);
+}
+.tp-slips {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 13px;
+}
+.tp-hint {
+  padding-left: 10px;
+  border-left: 2px solid var(--c);
+  font-size: 13px;
+}
+.tp-hint.warn {
+  border-color: var(--down);
+}
+.tp-note {
+  padding: 6px 0 4px;
+}
+.tp-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tp-go {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--ci);
+}
+:is(#trade .tp, .tp)[data-side='sell'] .tp-go:not(:disabled) {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+:is(#trade, .tp) .tp-go:disabled {
+  opacity: 1;
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--dim);
+}
+.tp-say {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.tp-say:empty {
+  display: none;
+}
+.tp .tp-say p {
+  color: var(--text);
+  font-weight: 600;
+}
+.tp .tp-say .bad {
+  color: var(--down);
+}
+.tp-who {
+  font-size: 12px;
+}
+.tp-who .tp-change {
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .tp-change {
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+  .tp-quick button,
+  .tp-quick input {
+    min-height: 44px;
+  }
+}

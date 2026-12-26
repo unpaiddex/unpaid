@@ -1,0 +1,463 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-ui);
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+body {
+  min-height: 100dvh;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dim {
+  color: var(--dim);
+}
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+[hidden] {
+  display: none !important;
+}
+#top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--bg);
+}
+#top .logo img {
+  display: block;
+  height: 22px;
+  width: auto;
+}
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+  margin-left: auto;
+}
+.search input {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.15s;
+}
+.search input::placeholder {
+  color: var(--dim);
+  font-size: 14px;
+}
+.search input:focus {
+  outline: 0;
+  border-color: var(--accent);
+}
+.found {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  right: 0;
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.found a,
+.found p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  min-height: 44px;
+}
+.found a + a {
+  border-top: 1px solid var(--line);
+}
+.found a:hover,
+.found a:focus {
+  background: var(--line);
+  outline: 0;
+}
+.found .dim {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topx {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--dim);
+  transition: color 0.15s;
+}
+.topx:hover {
+  color: var(--text);
+}
+.golaunch {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.livedot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.livedot:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.livedot.late {
+  color: var(--down);
+}
+.livedot.late:before {
+  background: var(--down);
+}
+.coin-img {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+  color: var(--dim);
+  font-weight: 600;
+  font-size: calc(var(--s) * 0.45);
+}
+.coin-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.ghost {
+  background: none;
+  color: var(--text);
+  border-color: var(--line);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+dialog {
+  margin: auto;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+dialog::backdrop {
+  background: #000b;
+}
+dialog h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+dialog p {
+  margin-bottom: 14px;
+}
+.leave .where {
+  font-family: var(--font-num);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  transform: translate(-50%, 20px);
+  padding: 11px 16px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.18s;
+}
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#toast.bad {
+  background: var(--down);
+  color: #000;
+}
+@media (max-width: 640px) {
+  .golaunch {
+    font-size: 0;
+    padding: 0 10px;
+  }
+  .golaunch:after {
+    content: 'Launch';
+    font-size: 14px;
+  }
+  #top {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .livedot {
+    font-size: 0;
+    gap: 0;
+  }
+  .topx {
+    width: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* going from page to page: the bar on top stays still, the rest changes softly, a coin's logo glides into its dex */
+@view-transition {
+  navigation: auto;
+}
+#top {
+  view-transition-name: top;
+}
+::view-transition-group(*) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+.coin-img img {
+  animation: seen 0.2s;
+}
+@keyframes seen {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the line under the bar is the bond: it lights up from the middle and the coin drops through it */
+#top:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#top.lit:after {
+  transform: none;
+}
+.bonded {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 10px;
+  margin-top: 10px;
+  background: var(--panel);
+  border-radius: 8px;
+  white-space: nowrap;
+  clip-path: inset(0 -40px -40px);
+  animation: drop 0.55s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform: translateX(-50%);
+  transition: opacity 0.35s;
+}
+.bonded.go {
+  opacity: 0;
+}
+.bonded span:last-child {
+  color: var(--dim);
+}
+@keyframes drop {
+  from {
+    transform: translate(-50%, -90px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 640px) {
+  .bonded {
+    font-size: 14px;
+  }
+}
+
+/* bonded or not, the same sign everywhere (bondTag in common.js) */
+.bond {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.bond i {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bond i:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dim);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.bond.yes {
+  color: var(--accent);
+  font-weight: 600;
+}
+.bond.yes i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.bond.yes i:after {
+  inset: auto;
+  left: 4.6px;
+  top: 2.6px;
+  width: 4.6px;
+  height: 7.4px;
+  transform: rotate(42deg);
+  background: none;
+  border: solid var(--accent-ink);
+  border-width: 0 1.8px 1.8px 0;
+  transform-origin: center;
+  transition: none;
+}
+.found .bond {
+  flex: none;
+}
+
+/* our own coin in the bar, with its address to copy */
+.ourcoin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ourcoin a {
+  font-weight: 600;
+  color: var(--accent);
+}
+.ourcoin button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 13px;
+  transition: color 0.15s;
+}
+.ourcoin button:hover {
+  color: var(--text);
+}
+@media (max-width: 760px) {
+  #top[data-coin] {
+    height: 92px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    padding-top: 9px;
+    row-gap: 3px;
+  }
+  #top[data-coin] .ourcoin {
+    order: 9;
+    flex-basis: 100%;
+    margin-left: 0;
+    height: 30px;
+  }
+}
+@media (max-width: 760px) {
+  body:has(#top[data-coin]) :is(.bar, #paid, #late) {
+    top: 92px;
+  }
+}

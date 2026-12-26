@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Your coin's page, free. UNPAID</title>
+    <meta
+      name="description"
+      content="Made a coin on pump.fun? Set its logo, banner, links and text here. You sign with the wallet that made it. It is free."
+    />
+    <link rel="icon" href="/img/brand/favicon.svg" />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/trade.css" />
+    <link rel="stylesheet" href="/css/info.css" />
+  </head>
+  <body class="info">
+    <header id="top"></header>
+    <main>
+      <form id="find" autocomplete="off">
+        <h1>
+          <label for="mint">Made a coin?<br />Its page is yours.</label>
+        </h1>
+        <div class="ask">
+          <input
+            id="mint"
+            type="text"
+            placeholder="Paste its address"
+            maxlength="120"
+            spellcheck="false"
+            autocapitalize="none"
+          /><button class="btn" type="submit">Open it</button>
+        </div>
+        <p id="err" class="inf-err" role="alert" hidden></p>
+        <p class="say">
+          Logo, banner, links and text cost <b class="num">$0</b>. You sign with the wallet that made the coin. No
+          payment, no transaction, no waiting.
+        </p>
+      </form>
+      <section id="form"></section>
+    </main>
+    <script type="module" src="/js/info.js"></script>
+  </body>
+</html>

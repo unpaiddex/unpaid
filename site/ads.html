@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Ads on UNPAID</title>
+    <meta
+      name="description"
+      content="One ad place on the board, one on the dex pages, by the hour. Always marked, never mixed into a list."
+    />
+    <meta name="theme-color" content="#070808" />
+    <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/ads.css" />
+    <link rel="stylesheet" href="/css/trade.css" />
+    <script type="module" src="/js/ads-page.js"></script>
+  </head>
+  <body>
+    <header id="top"></header>
+    <main class="ads">
+      <h1>An ad here always says so.</h1>
+      <p class="deal">
+        <span class="num" id="price"></span> One place on the board, one on the dex pages. Always marked "paid ad". It
+        never moves a coin up in a list, and it changes nothing on its page.
+      </p>
+      <p id="state" class="state" role="status" hidden></p>
+
+      <section id="order" hidden aria-live="polite"></section>
+
+      <form id="form" autocomplete="off">
+        <div class="preview" id="preview" aria-label="This is how it looks"></div>
+        <div class="line">
+          <h2>Coin</h2>
+          <div class="pick" id="pick">
+            <input
+              id="coin"
+              type="search"
+              placeholder="Name, ticker or address"
+              maxlength="60"
+              spellcheck="false"
+              aria-label="Your coin"
+            />
+            <div id="hits" class="hits" hidden></div>
+          </div>
+        </div>
+        <div class="line">
+          <h2>Line</h2>
+          <div class="text">
+            <input id="text" maxlength="60" placeholder="One short line" aria-label="Text of the ad" /><span
+              class="num dim"
+              id="count"
+              >60 left</span
+            >
+          </div>
+        </div>
+        <div class="line">
+          <h2>Place</h2>
+          <div class="seg" id="place" role="group" aria-label="Place"></div>
+        </div>
+        <div class="line">
+          <h2>Length</h2>
+          <div class="seg" id="length" role="group" aria-label="Length"></div>
+        </div>
+        <div class="line start">
+          <h2>Start</h2>
+          <div>
+            <div id="hours" class="hours"></div>
+            <p class="key dim">
+              <i class="k free"></i> free <i class="k held"></i> on hold <i class="k sold"></i> sold
+              <span>Your local time</span>
+            </p>
+          </div>
+        </div>
+        <div class="pay">
+          <p id="sum" class="num"></p>
+          <button class="btn" id="go" type="submit" disabled>Order</button>
+        </div>
+      </form>
+
+      <section class="flow-of">
+        <h2>Where the money goes</h2>
+        <p id="where"></p>
+        <dl id="nums" class="nums"></dl>
+        <div id="lists"></div>
+      </section>
+      <details class="rules">
+        <summary>Rules</summary>
+        <ul>
+          <li>No links, no promises, no words like "safe" or "verified". The ad leads to the coin's page here.</li>
+          <li>An order holds its hours for 20 minutes. Two sources on Solana have to confirm the payment.</li>
+          <li>
+            Paid too late: the ad still runs if its hours are free. If not, the payment is kept aside and the owner of
+            this site decides about it.
+          </li>
+          <li>If a coin's page is taken down, its ad goes too, and the money is not paid back.</li>
+          <li>An ad says nothing about a coin. It only says that somebody paid.</li>
+        </ul>
+      </details>
+    </main>
+  </body>
+</html>

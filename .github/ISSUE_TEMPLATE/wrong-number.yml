@@ -1,0 +1,20 @@
+name: A number is wrong
+description: A price, a volume, a lock or anything else on the site does not fit.
+labels: [numbers]
+body:
+  - type: input
+    id: coin
+    attributes: { label: Coin address }
+    validations: { required: true }
+  - type: input
+    id: which
+    attributes: { label: Which number, placeholder: 'market value, volume 5 min, locked ...' }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      {
+        label: What we show and what you think is right,
+        description: 'With the time, and where the right number can be seen. A link to a transaction is best.',
+      }
+    validations: { required: true }

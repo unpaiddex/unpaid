@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#070808" />
+    <title>Your coin's live chart on your own website</title>
+    <meta name="description" content="One line to paste. Free. For every coin we show." />
+    <meta property="og:title" content="Your coin's live chart on your own website" />
+    <meta property="og:description" content="One line to paste. Free. For every coin we show." />
+    <meta property="og:image" content="https://unpaiddex.fun/img/brand/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/widget.css" />
+  </head>
+  <body>
+    <header id="top"></header>
+    <main class="wd">
+      <div class="left">
+        <h1>Your chart.<br />On your site. <span>Free.</span></h1>
+        <label class="find"
+          ><span class="dim">Which coin?</span
+          ><input
+            id="q"
+            maxlength="60"
+            placeholder="Name, ticker or address"
+            autocomplete="off"
+            spellcheck="false"
+            autocapitalize="none"
+        /></label>
+        <div id="hits" hidden></div>
+        <div class="opts">
+          <div id="theme" role="group" aria-label="Colours">
+            <button type="button" data-v="dark" aria-pressed="true">Dark</button
+            ><button type="button" data-v="light" aria-pressed="false">Light</button>
+          </div>
+          <div id="size" role="group" aria-label="Height">
+            <button type="button" data-v="300" aria-pressed="false">Small</button
+            ><button type="button" data-v="420" aria-pressed="true">Medium</button
+            ><button type="button" data-v="560" aria-pressed="false">Large</button>
+          </div>
+        </div>
+        <pre id="code" tabindex="0" aria-label="The line for your website"></pre>
+        <button class="btn" id="copy" type="button">Copy the line</button>
+        <p class="dim">
+          Paste it where your website takes HTML. The chart fills the width it gets and keeps itself up to date. A click
+          on it opens the coin's page on Unpaid.
+        </p>
+      </div>
+      <div class="right" id="see"></div>
+    </main>
+    <script type="module" src="/js/widget.js"></script>
+  </body>
+</html>

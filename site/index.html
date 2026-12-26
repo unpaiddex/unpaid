@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Unpaid: every coin that bonds gets its own dex</title>
+    <meta
+      name="description"
+      content="Live memecoins on Solana, BNB Chain, Base and more. Every coin that bonds gets its own dex here. Free."
+    />
+    <meta name="theme-color" content="#070808" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <meta property="og:title" content="Unpaid" />
+    <meta property="og:description" content="Every coin that bonds gets its own dex. Free." />
+    <meta property="og:image" content="/img/brand/og.png" />
+    <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/board.css" />
+    <link rel="stylesheet" href="/css/race.css" />
+    <link rel="modulepreload" href="/js/common.js" />
+    <link rel="modulepreload" href="/js/race.js" />
+    <link rel="modulepreload" href="/js/board-climb.js" />
+    <link rel="modulepreload" href="/js/chains.js" />
+    <script type="module" src="/js/board.js"></script>
+  </head>
+  <body>
+    <header id="top"></header>
+    <main>
+      <section class="say wrap">
+        <h1>Every coin that bonds gets its own dex. <em>Free.</em></h1>
+        <p id="count">&nbsp;</p>
+      </section>
+      <nav id="chains" class="wrap" aria-label="Chains"></nav>
+      <section id="wall" class="wall" data-shows-bonds aria-label="The race to the bond">
+        <div id="follow" class="wrap">
+          <div id="me"></div>
+          <button id="full" type="button" aria-pressed="false">Full view</button>
+        </div>
+        <div id="race">
+          <i class="finish"></i><span class="side bond yes"><i></i>Bonded</span>
+          <ol id="lanes" aria-label="Coins on their way, the closest first. Arrow keys to move, Enter to follow."></ol>
+          <div id="opened"></div>
+          <p id="quiet" class="dim" hidden></p>
+        </div>
+        <p id="said" class="sr" role="status"></p>
+      </section>
+      <div id="ad" class="wrap"></div>
+      <div class="under wrap">
+        <section id="lists">
+          <div class="bar">
+            <nav id="tabs" aria-label="Lists"></nav>
+            <label class="sortsel"
+              ><span class="dim">Sort by</span>
+              <select id="sortsel"></select
+            ></label>
+            <div id="tf" role="group" aria-label="Time frame"></div>
+          </div>
+          <div id="head"></div>
+          <div id="rows" tabindex="0" aria-label="Coins. Arrow keys to move, Enter to open."></div>
+          <p id="empty" class="dim" hidden></p>
+          <button id="more" type="button" hidden>Show more</button>
+        </section>
+        <aside id="paid" aria-label="Dex paid">
+          <h2>Dex paid <span id="paid-mode" class="dim"></span></h2>
+          <a class="getpaid" href="/paid">Get dex paid, $10</a>
+          <p id="paid-say" class="dim"></p>
+          <div id="paid-list"></div>
+        </aside>
+      </div>
+    </main>
+    <footer class="wrap dim">
+      <a href="/about">About</a><a href="/widget">Chart for your site</a><a href="/ads">Ads</a
+      ><button id="sound" type="button" aria-pressed="false">Sound off</button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,485 @@
+/* The race on the front page. The line is the bond: left of it the coins on their way, right of it the ones that made it. */
+#follow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 56px;
+}
+#me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 15px;
+}
+#me > .dim {
+  font-size: 14px;
+}
+#me .pic {
+  position: relative;
+  --s: 30px;
+  flex: none;
+}
+#me .pic .cm {
+  left: 18px;
+  top: 18px;
+}
+#me .who {
+  display: flex;
+  gap: 8px;
+  font-size: 15px;
+  min-width: 0;
+  white-space: nowrap;
+}
+#me .who b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#me .how {
+  font-variant-numeric: tabular-nums;
+}
+#me .open {
+  margin-left: 10px;
+  color: var(--accent);
+  font-weight: 560;
+  white-space: nowrap;
+}
+#me .open i {
+  font-style: normal;
+}
+#me .open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#follow button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+  height: 44px;
+  transition: color 0.15s;
+}
+#follow button:hover {
+  color: var(--text);
+}
+#follow.won #me {
+  padding: 0 14px 0 8px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+#follow.won .open,
+#follow.won #me button {
+  color: var(--accent-ink);
+}
+#follow.won .open {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* scrolled away from the race: the coin you follow comes along */
+#follow.float.has #me {
+  position: fixed;
+  z-index: 16;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  height: 48px;
+  padding: 0 16px 0 9px;
+  border-radius: 24px;
+  max-width: calc(100vw - 24px);
+}
+#follow.float.has:not(.won) #me {
+  background: var(--panel);
+}
+#race {
+  position: relative;
+  overflow: hidden;
+  contain: layout style;
+  height: 422px;
+  height: calc(30px + round(down, clamp(336px, 100vh - 480px, 560px), 56px));
+}
+#lanes {
+  list-style: none;
+  padding: 0;
+  position: absolute;
+  inset: 30px 0 0;
+}
+.finish {
+  position: absolute;
+  left: calc(var(--L) - 2px);
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+}
+.mark {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 0;
+  display: flex;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 16px;
+  transition: transform 1s cubic-bezier(0.3, 0.1, 0.1, 1);
+}
+.mark:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 24px;
+  width: 1px;
+  height: 1100px;
+  background: var(--line);
+}
+.run {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--h);
+  transition:
+    transform 0.8s cubic-bezier(0.3, 0.1, 0.1, 1),
+    opacity 0.3s;
+  animation: come 0.45s backwards;
+}
+.run.away {
+  opacity: 0;
+  pointer-events: none;
+}
+.run.mine {
+  z-index: 2;
+}
+.run.through {
+  z-index: 3;
+}
+.go {
+  position: absolute;
+  inset: 0 calc(100% - var(--L)) 0 0;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.go:focus-visible {
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.no {
+  position: absolute;
+  left: var(--side);
+  top: 50%;
+  margin-top: -10px;
+  width: 26px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--dim);
+}
+.disc,
+.tow,
+.trail {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  transition: transform 1s cubic-bezier(0.3, 0.1, 0.1, 1);
+  will-change: transform;
+}
+.disc {
+  --s: var(--d);
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.disc .face {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  box-shadow: 0 0 0 4px var(--bg);
+  transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.disc .cm {
+  left: calc(var(--s) * -0.5 - 3px);
+  top: calc(var(--s) * 0.5 - 15px);
+}
+.trail {
+  top: calc(50% - var(--d) / 2);
+  width: 1000px;
+  height: var(--d);
+  transform-origin: 0 50%;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 30%, transparent));
+}
+.trail.fell {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--down) 42%, transparent));
+}
+.mine .trail:not(.fell),
+.through .trail {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent));
+}
+.tow {
+  top: 50%;
+  margin-top: -19px;
+  width: 0;
+  height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.tow > * {
+  margin-right: calc(var(--d) / 2 + 12px);
+}
+.name {
+  pointer-events: auto;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+}
+.name b {
+  font-weight: 600;
+}
+.name:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.say2 {
+  display: flex;
+  gap: 9px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--text) 62%, var(--dim));
+}
+.mine .disc .face:after {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.ring .disc .face:after {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.mine .no,
+.mine .say2 {
+  color: var(--text);
+}
+@media (hover: hover) {
+  .run:hover .disc .face {
+    scale: 1.1;
+  }
+}
+.way2 {
+  display: none;
+}
+.wave {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.wave.big {
+  width: min(900px, 120vw);
+  height: min(900px, 120vw);
+  border-width: 4px;
+}
+.still .run,
+.still .disc,
+.still .tow,
+.still .trail,
+.still .mark {
+  transition: none;
+}
+/* behind the line: the ones that bonded, the newest on top */
+#race .side {
+  position: absolute;
+  left: calc(var(--L) + 18px);
+  top: 5px;
+}
+#opened {
+  position: absolute;
+  left: calc(var(--L) + 18px);
+  top: 30px;
+  right: 0;
+}
+.door {
+  --s: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  width: max-content;
+  max-width: 160px;
+  font-size: 13px;
+}
+.door b {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.door .face {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.door .cm {
+  left: -5px;
+  top: calc(50% + var(--s) / 2 - 13px);
+}
+.none {
+  display: block;
+  padding-top: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  width: 140px;
+}
+#quiet {
+  position: absolute;
+  left: var(--side);
+  top: 50px;
+  font-size: 15px;
+}
+.old .finish,
+.old .door .face {
+  background-color: var(--dim);
+}
+.old .door .face {
+  outline-color: var(--dim);
+}
+.old .trail {
+  opacity: 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* the whole window for the race */
+.full .say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.full #ad,
+.full .under,
+.full footer {
+  display: none !important;
+}
+.full #race {
+  height: calc(30px + round(down, clamp(336px, 100svh - 200px, 1008px), 56px));
+}
+@media (max-width: 999px) {
+  .door .two {
+    display: none;
+  }
+  #race .side {
+    left: auto;
+    right: 16px;
+  }
+  #race .side i {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .more {
+    display: none;
+  }
+  #follow {
+    height: 52px;
+    gap: 12px;
+  }
+  #me {
+    gap: 10px;
+    font-size: 14px;
+  }
+  #me > .dim {
+    font-size: 13px;
+  }
+  #me .open {
+    margin-left: 2px;
+  }
+  #follow.has #full {
+    display: none;
+  }
+  #follow:not(.won) .open i {
+    display: none;
+  }
+  #race,
+  .full #race {
+    height: 340px;
+  }
+  .full #race {
+    height: calc(30px + round(down, clamp(310px, 100svh - 262px, 868px), 62px));
+  }
+  .no {
+    top: 2px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    width: 22px;
+  }
+  .disc {
+    top: 40px;
+  }
+  .trail {
+    top: 24px;
+  }
+  .tow {
+    top: 2px;
+    margin: 0;
+    left: calc(var(--side) + 22px);
+    right: calc(100% - var(--L) + 10px);
+    width: auto;
+    height: 20px;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    transform: none !important;
+  }
+  .tow > * {
+    margin: 0;
+  }
+  .name {
+    max-width: 120px;
+    font-size: 14px;
+  }
+  .say2 {
+    flex: 1;
+    justify-content: space-between;
+  }
+  #race .side {
+    right: 8px;
+    font-size: 12px;
+  }
+  #opened {
+    left: calc(var(--L) + 14px);
+    top: 30px;
+  }
+  .door {
+    --s: 30px;
+    height: 62px;
+    padding-top: 18px;
+  }
+  .door .cm {
+    top: auto;
+    bottom: 0;
+  }
+  #follow.float.has #me {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .none {
+    width: 36px;
+    font-size: 11px;
+  }
+}

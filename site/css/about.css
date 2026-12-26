@@ -1,0 +1,63 @@
+.about {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(36px, 7vw, 88px) 20px 80px;
+}
+.about h1 {
+  max-width: 15em;
+  font-size: clamp(30px, 5vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.about dl {
+  margin-top: clamp(32px, 6vw, 72px);
+  border-top: 1px solid var(--line);
+}
+.about dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 8px 32px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.about dt {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.about dd {
+  color: var(--dim);
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.about dd a {
+  color: var(--text);
+  border-bottom: 1px solid var(--dim);
+}
+.about .num {
+  color: var(--text);
+}
+.back {
+  margin-top: 32px;
+}
+.back a {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom: 1px solid;
+}
+@media (max-width: 700px) {
+  .about dl > div {
+    grid-template-columns: 1fr;
+    padding: 18px 0;
+  }
+  .about dt {
+    font-size: 17px;
+  }
+  .about dd {
+    font-size: 16px;
+  }
+}

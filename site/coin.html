@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#070808" />
+    <!--head-->
+    <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/info.css" />
+    <link rel="stylesheet" href="/css/trade.css" />
+    <link rel="stylesheet" href="/css/ads.css" />
+    <link rel="stylesheet" href="/css/dex.css" />
+    <link rel="modulepreload" href="/js/common.js" />
+    <link rel="modulepreload" href="/js/dex-chart.js" />
+    <link rel="modulepreload" href="/js/chains.js" />
+    <link rel="modulepreload" href="/js/dex-color.js" />
+    <link rel="modulepreload" href="/js/dex-trades.js" />
+    <link rel="expect" href="#chartbox" blocking="render" />
+    <link rel="modulepreload" href="/lib/lightweight-charts.js" />
+    <script type="module" src="/js/dex.js"></script>
+  </head>
+  <body class="loading">
+    <header id="top"></header>
+    <p id="late" role="status" hidden></p>
+    <p id="note" hidden></p>
+
+    <main id="dex">
+      <section id="mast" aria-label="Coin">
+        <div class="art" aria-hidden="true" hidden></div>
+        <div id="ident">
+          <span id="logo"></span>
+          <div class="names">
+            <div class="first">
+              <h1 id="name">&nbsp;</h1>
+              <span id="tag"></span>
+            </div>
+            <p class="sub">
+              <button
+                id="addr"
+                class="num"
+                type="button"
+                title="Copy the coin address"
+                aria-label="Copy the coin address"
+              ></button
+              ><button id="dexpaid" type="button" aria-describedby="dexwhy" hidden>dex paid</button
+              ><span id="full"></span><span id="age"></span><span id="dexwhy" role="tooltip" hidden></span>
+            </p>
+          </div>
+          <nav id="links" aria-label="Links and tools of this coin"></nav>
+        </div>
+        <div class="worth">
+          <p class="w">Market value</p>
+          <p class="v num">
+            <span id="mcap">–</span><span id="mch"><b></b><i></i></span>
+          </p>
+          <p class="d num" id="price"></p>
+        </div>
+        <div id="climb" hidden>
+          <p><b class="num" id="cp"></b><span class="num" id="cg"></span></p>
+          <div class="track"><i></i></div>
+          <div class="early"><a id="openit" hidden>Open it now, $10</a><span id="ew"></span></div>
+        </div>
+      </section>
+      <script src="/js/dex-first.js"></script>
+
+      <section id="chartbox" aria-label="Chart">
+        <div class="bar">
+          <div id="tfs" class="pick" role="group" aria-label="Time per candle"></div>
+          <p id="legend" class="num" hidden>
+            <span>open<b></b></span><span>high<b></b></span><span>low<b></b></span><span>close<b></b></span
+            ><span>volume<b></b></span>
+          </p>
+          <div id="mode" class="pick" role="group" aria-label="What the chart shows">
+            <button data-m="mcap" aria-pressed="true">Value</button
+            ><button data-m="price" aria-pressed="false">Price</button>
+          </div>
+        </div>
+        <div id="chart"><p id="hole"></p></div>
+      </section>
+
+      <div id="stats"></div>
+
+      <section id="lists">
+        <div class="bar">
+          <div id="tabs" role="tablist" aria-label="More about this coin">
+            <button role="tab" data-t="trades" aria-controls="trades" aria-selected="true">Trades</button
+            ><button role="tab" data-t="holders" aria-controls="holders" aria-selected="false">Holders</button
+            ><button role="tab" class="ph" data-t="creator" aria-controls="creator" aria-selected="false">
+              Creator</button
+            ><button role="tab" class="ph" data-t="about" aria-controls="about" aria-selected="false">About</button>
+          </div>
+          <span id="news" class="num"></span>
+          <div id="filter" class="pick" role="group" aria-label="Which trades">
+            <button data-f="all" aria-pressed="true">All</button><button data-f="big" aria-pressed="false">Big</button
+            ><button data-f="creator" aria-pressed="false">Creator</button>
+          </div>
+        </div>
+        <div id="trades" class="tab on">
+          <table>
+            <thead>
+              <tr>
+                <th>Trade</th>
+                <th class="r">Dollars</th>
+                <th class="r">Market value</th>
+                <th class="r">Trader</th>
+                <th class="r">Ago</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <p id="notrades" class="empty"></p>
+        </div>
+        <div id="holders" class="tab"></div>
+      </section>
+
+      <aside id="side">
+        <section id="trade" aria-label="Buy or sell">
+          <button class="shut" id="shut">Close</button>
+          <div id="trade-in"></div>
+        </section>
+        <section id="creator" class="tab">
+          <div id="locks" hidden>
+            <h2>Burned and locked</h2>
+            <div id="locks-in"></div>
+          </div>
+          <h2>Creator</h2>
+          <div id="creator-in"></div>
+        </section>
+        <div id="ad"></div>
+        <section id="about" class="tab">
+          <h2>About</h2>
+          <div id="about-in"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section id="none" hidden>
+      <h1>No coin here</h1>
+      <p id="nonewhy">We found no coin from pump.fun or Flap at this address.</p>
+      <p class="num addr" id="noneaddr"></p>
+      <a class="btn" href="/">See all coins</a>
+    </section>
+
+    <div id="buybar">
+      <button class="btn" data-side="buy">Buy</button><button class="btn ghost" data-side="sell">Sell</button>
+    </div>
+    <div id="shade" hidden></div>
+  </body>
+</html>

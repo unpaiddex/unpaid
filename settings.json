@@ -1,0 +1,28 @@
+{
+  "port": 4940,
+  "domain": "localhost",
+  "rpc": ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+  "ws": ["wss://solana-rpc.publicnode.com", "wss://api.mainnet-beta.solana.com"],
+  "coin": "",
+  "owner": "",
+  "ads": {
+    "on": false,
+    "practice": true
+  },
+  "burn": {
+    "on": false
+  },
+  "trade": {
+    "on": true
+  },
+  "launch": {
+    "on": true
+  },
+  "dexPaid": {
+    "on": false,
+    "practice": true,
+    "usd": 10
+  },
+  "x": "",
+  "payTo": ""
+}

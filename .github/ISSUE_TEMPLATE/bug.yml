@@ -1,0 +1,11 @@
+name: Something is broken
+description: A page or button does not do what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What did you do and what happened }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Device and browser, placeholder: 'iPhone 17, Safari' }

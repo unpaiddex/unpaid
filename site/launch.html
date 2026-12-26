@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Launch a coin. Its page comes with it. UNPAID</title>
+    <meta
+      name="description"
+      content="Make a coin on pump.fun with your own wallet. Its website link is its page here, from the first second. We take nothing."
+    />
+    <meta name="theme-color" content="#070808" />
+    <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/brand.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/trade.css" />
+    <link rel="stylesheet" href="/css/launch.css" />
+  </head>
+  <body class="lp">
+    <header id="top"></header>
+    <main>
+      <h1>Launch a coin.<br /><span>Its page comes with it.</span></h1>
+      <form id="make" autocomplete="off" novalidate>
+        <div class="id">
+          <button type="button" id="pic" aria-label="Choose a picture">
+            <span>Drop a picture<br />or tap</span></button
+          ><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <div class="words">
+            <label class="big"
+              ><span>Name</span><input id="name" maxlength="32" placeholder="Paper Boat" spellcheck="false"
+            /></label>
+            <label class="mid"
+              ><span>Ticker</span
+              ><input id="symbol" maxlength="13" placeholder="BOAT" spellcheck="false" autocapitalize="characters"
+            /></label>
+          </div>
+        </div>
+        <p id="same" hidden></p>
+        <label class="line"
+          ><span>About it</span
+          ><textarea id="desc" rows="1" maxlength="400" placeholder="One or two sentences"></textarea>
+        </label>
+        <div class="two">
+          <label class="line"
+            ><span>X</span
+            ><input id="x" maxlength="200" placeholder="@name, if it has one" spellcheck="false" autocapitalize="none"
+          /></label>
+          <label class="line"
+            ><span>Telegram</span
+            ><input
+              id="tg"
+              maxlength="200"
+              placeholder="t.me/name, if it has one"
+              spellcheck="false"
+              autocapitalize="none"
+          /></label>
+        </div>
+        <div class="buy">
+          <label class="line"
+            ><span>Your own first buy</span
+            ><span class="amt"
+              ><input id="buy" inputmode="decimal" maxlength="12" value="0" class="num" /><i>SOL</i></span
+            ></label
+          >
+          <div class="quick" role="group" aria-label="Amounts">
+            <button type="button">0</button><button type="button">0.1</button><button type="button">0.5</button
+            ><button type="button">1</button>
+          </div>
+          <p id="get" class="dim"></p>
+        </div>
+        <label id="early" hidden
+          ><input type="checkbox" id="paid" /><i></i
+          ><span
+            ><b>Dex paid from the start, <em id="usd">$10</em></b
+            ><span class="dim"
+              >Its dex here on Unpaid opens at once, not only at the bond. It says nothing about the coin. You pay it on
+              the next page.</span
+            ></span
+          ></label
+        >
+        <dl id="cost"></dl>
+        <button class="btn go" id="go" type="submit">Launch it</button>
+        <p id="say" role="status" aria-live="polite" hidden></p>
+        <p class="dim fine">
+          The coin is made on pump.fun by your own wallet. Name, ticker and picture stay for good. Its page here can be
+          changed any time, for free.
+        </p>
+      </form>
+      <aside id="view" aria-label="How its page will look"></aside>
+      <section id="made" hidden>
+        <h2>Launched here</h2>
+        <div id="made-list"></div>
+      </section>
+    </main>
+    <script type="module" src="/js/launch.js"></script>
+  </body>
+</html>
