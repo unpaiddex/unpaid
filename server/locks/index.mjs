@@ -235,6 +235,12 @@ export async function create(ctx) {
   tidy.unref?.();
   return {
     get,
+    idle: () => !waiting && now() >= shut,
+    learn: (mint, v) => {
+      known.set(mint, v);
+      if (known.size > KEEP) known.delete(known.keys().next().value);
+      Q.put.run(mint, v.at, JSON.stringify(v));
+    },
     routes: [
       {
         method: 'GET',

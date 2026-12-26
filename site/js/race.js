@@ -3,6 +3,7 @@
 import { $, el, age, api, chainNow, money, short } from './common.js';
 import { CHAINS, COIN, isSol, mark } from './chains.js';
 import { face, paint } from './board-climb.js';
+import { bell, letGo } from './alerts.js';
 
 const STEPS = [75, 50, 25, 0],
   HEAD = 30,
@@ -319,6 +320,7 @@ export class Race {
   follow(m) {
     const c = this.look(m),
       off = this.pick?.m === m;
+    if (off) letGo(m, this.pick.won);
     this.pick = off || !c ? null : { m, from: Math.floor(c.progress), sym: c.symbol || short(m), won: 0 };
     this.gone = false;
     this.place_ = null;
@@ -393,6 +395,7 @@ export class Race {
           s.pic,
           el('span', { class: 'who' }, s.b, s.t, s.more),
           s.open,
+          ...(kind === 'run' ? [bell(P)] : []),
           el('button', { type: 'button', class: 'off', text: kind === 'won' ? 'Done' : 'Let go', onclick: off }),
         );
         if (kind === 'won' && !calm.matches && !document.hidden)

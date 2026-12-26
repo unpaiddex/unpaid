@@ -225,6 +225,28 @@ body:not(.ready) .under {
 #tabs [aria-pressed='true'] {
   font-weight: 600;
 }
+#tolocked {
+  margin: 0 auto 0 24px;
+  font-size: 17px;
+  letter-spacing: -0.008em;
+  line-height: 44px;
+  color: var(--dim);
+  transition: color 0.15s;
+}
+#tolocked:hover {
+  color: var(--text);
+}
+@media (max-width: 980px) {
+  #tolocked {
+    margin-left: 18px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 720px) {
+  #tolocked {
+    display: none;
+  }
+}
 #tabs .long {
   display: grid;
 }

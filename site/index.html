@@ -23,8 +23,10 @@
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/css/board.css" />
     <link rel="stylesheet" href="/css/race.css" />
+    <link rel="stylesheet" href="/css/alerts.css" />
     <link rel="modulepreload" href="/js/common.js" />
     <link rel="modulepreload" href="/js/race.js" />
+    <link rel="modulepreload" href="/js/alerts.js" />
     <link rel="modulepreload" href="/js/board-climb.js" />
     <link rel="modulepreload" href="/js/chains.js" />
     <script type="module" src="/js/board.js"></script>
@@ -55,6 +57,7 @@
         <section id="lists">
           <div class="bar">
             <nav id="tabs" aria-label="Lists"></nav>
+            <a id="tolocked" href="/locked">Locked</a>
             <label class="sortsel"
               ><span class="dim">Sort by</span>
               <select id="sortsel"></select
@@ -75,7 +78,8 @@
       </div>
     </main>
     <footer class="wrap dim">
-      <a href="/about">About</a><a href="/widget">Chart for your site</a><a href="/ads">Ads</a
+      <a href="/about">About</a><a href="/locked">Locked supply</a><a href="/widget">Chart for your site</a
+      ><a href="/ads">Ads</a><a href="https://github.com/unpaiddex/unpaid" target="_blank" rel="noopener">Code</a
       ><button id="sound" type="button" aria-pressed="false">Sound off</button>
     </footer>
   </body>

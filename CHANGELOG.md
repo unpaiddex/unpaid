@@ -9,3 +9,6 @@ The first day online, in this order:
 - **Live charts for other websites**, with one line of code.
 - **Six chains:** BNB Chain, Base, Robinhood Chain, X Layer and Monad next to Solana.
 - **The race:** the front page shows the coins closest to their bond, live. Follow one with a tap.
+- **Open source.** Pictures made to use up the server's memory are refused now.
+- **Locked supply:** a page that ranks Solana coins by what is locked, drawn over time.
+- **Alerts:** a message when a coin you follow bonds, also when the page is closed.

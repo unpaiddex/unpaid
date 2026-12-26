@@ -11,6 +11,7 @@ Write what you did, what happened, and what somebody could do with it. A small e
 - getting into the owner page, or changing a coin's page without its creator's signature
 - making the site run or show something a stranger wrote
 - making our server call addresses it should not
+- finding out who waits for which coin, or sending somebody an alert that is not from us
 
 ## Please
 

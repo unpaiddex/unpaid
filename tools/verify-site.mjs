@@ -10,8 +10,11 @@ const site = join(dirname(fileURLToPath(import.meta.url)), '../site');
 const walk = (d) =>
   readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const hash = (b) => createHash('sha256').update(b).digest('hex').slice(0, 16);
-// Two things are filled in by the server while it sends a page: our coin's address in the top bar, and a coin's title. Nothing else.
-const plain = (html) => html.replace(/<header id="top"[^>]*>/, '<header id="top">');
+// Three things are filled in by the server while it sends a page: our coin's address in the top bar, a coin's title, and the lines
+// that let a phone put the site on its home screen (`head` in server/push/index.mjs). Nothing else.
+const push = readFileSync(join(site, '../server/push/index.mjs'), 'utf8');
+const home = /head:\s*'([^']+)'/.exec(push)?.[1] || '';
+const plain = (html) => html.replace(home, '').replace(/<header id="top"[^>]*>/, '<header id="top">');
 const SKIP = { 'coin.html': 'filled in per coin', 'embed.html': 'filled in per coin' };
 
 const files = walk(site).map((f) => relative(site, f).replaceAll('\\', '/'));

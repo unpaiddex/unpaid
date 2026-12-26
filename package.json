@@ -1,6 +1,6 @@
 {
   "name": "unpaid",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Live memecoin screener and launchpad. Every coin that bonds gets its own dex. Free.",

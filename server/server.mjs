@@ -61,6 +61,8 @@ for (const [k, p] of [
   ['launch', 'launch/index.mjs'],
   ['card', 'card/index.mjs'],
   ['locks', 'locks/index.mjs'],
+  ['vault', 'vault/index.mjs'],
+  ['push', 'push/index.mjs'],
   ['widget', 'widget/index.mjs'],
 ]) {
   const m = await load(p);
@@ -237,7 +239,8 @@ A(
 const OWN = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(settings.coin || '')
   ? `<header id="top" data-coin="${settings.coin}" data-ticker="${String(settings.ticker || 'unpaid').replace(/[^\w]/g, '')}">`
   : '<header id="top">';
-const withOwn = (h) => h.replace('<header id="top">', () => OWN);
+const withOwn = (h) =>
+  h.replace('<header id="top">', () => OWN).replace('</head>', () => (mods.push?.head || '') + '</head>');
 const page = (f) => (req, res) => http.file(req, res, site, f, { html: withOwn });
 for (const [p, f] of [
   ['/', 'index.html'],
@@ -246,6 +249,7 @@ for (const [p, f] of [
   ['/paid', 'paid.html'],
   ['/launch', 'launch.html'],
   ['/widget', 'widget.html'],
+  ['/locked', 'locked.html'],
   ['/owner', 'owner.html'],
   ['/about', 'about.html'],
 ])

@@ -15,7 +15,7 @@ flowchart LR
   SE --> DB[(SQLite)]
   CE --> DB
   SW --> API[server/server.mjs<br>pages, API, live stream]
-  M[modules<br>info, money, trade, launch,<br>card, locks, widget] --> API
+  M[modules<br>info, money, trade, launch,<br>card, locks, vault,<br>push, widget] --> API
   API -- server-sent events --> B[browser<br>site/]
   B -- signs --> W[your wallet]
 ```
@@ -31,6 +31,8 @@ flowchart LR
 | `server/trade`    | Builds a buy or sell and tries it out on Solana. The visitor's wallet signs                          |
 | `server/launch`   | Builds the launch of a coin on pump.fun. The visitor's wallet signs                                  |
 | `server/locks`    | What is burned and locked of a coin                                                                  |
+| `server/vault`    | The page of locked supply: which coins have locks, drawn over time                                   |
+| `server/push`     | Alerts: standard Web Push, written out by hand, no outside service in between                        |
 | `server/card`     | The picture that is shown when a dex is shared                                                       |
 | `server/widget`   | The live chart for other websites, the only page that may be framed                                  |
 | `server/http.mjs` | Small web server: routes, limits per visitor, strict headers, static files                           |
@@ -46,4 +48,5 @@ A module exports `create(ctx)` and gives back its routes, and if it wants a `dec
 - **Everything has a limit.** Coins in memory, rows on disk, open streams, questions per visitor. The live site runs with 640 MB.
 - **We never hold a visitor's key.** The server builds a transaction, the page takes it apart and checks it, the wallet signs.
 - **Two sources for a payment.** A payment only counts when two independent Solana servers tell the same story.
+- **An alert knows nothing about you.** We keep the push address your browser made up and the coins you wait for. Both go when the alert is off or the message is out, and after seven days at the latest.
 - **Strangers' text and pictures are poison.** Text goes into a page only as text. Pictures are checked, drawn anew and served by us.

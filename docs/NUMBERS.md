@@ -21,6 +21,7 @@ Flap uses the same contract on BNB Chain, Base, Robinhood Chain, X Layer and Mon
 
 - **Burned:** the coins a normal pump.fun coin starts with, minus the coins that exist now. For unusual coins nothing is said.
 - **Locked:** every lock of the coin at Streamflow and Jupiter Lock, read from their accounts on Solana, at its state right now. Locks elsewhere are not seen.
+- **The page of locked supply** goes through the coins one after the other. After a fresh start that takes about an hour, and the page says how many it has checked. Only what is still closed at this moment counts.
 - A lock says nothing about whether a coin is good.
 
 ## Unknown is unknown

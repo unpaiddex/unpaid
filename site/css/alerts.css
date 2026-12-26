@@ -1,0 +1,145 @@
+/* Alerts: the button on the strip of the coin you follow, and the small window with all of them. */
+#follow .bell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  margin: 0 2px 0 6px;
+  padding: 0 14px 0 11px;
+  border-radius: 17px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 560;
+  transition: background 0.15s;
+}
+#follow .bell:hover {
+  background: var(--line);
+}
+#follow .bell .ring2 {
+  display: grid;
+  color: var(--accent);
+}
+#follow .bell.on {
+  color: var(--accent);
+}
+.bell .w2 {
+  display: none;
+}
+#follow.float.has:not(.won) .bell {
+  background: var(--line);
+}
+.alerts h2 {
+  margin-bottom: 5px;
+}
+.alerts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  max-height: 44vh;
+  overflow: auto;
+}
+.alerts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.alerts li a {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alerts li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.alerts li button {
+  flex: none;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.alerts li button:hover {
+  color: var(--text);
+}
+.alerts .dim {
+  font-size: 13px;
+}
+.alerts .btn {
+  border-radius: 8px;
+}
+footer {
+  flex-wrap: wrap;
+  row-gap: 14px;
+}
+.foot {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.foot:hover {
+  color: var(--text);
+}
+@media (max-width: 760px) {
+  /* two lines beside the picture, which open its page, so that the button has room */
+  #follow.has:not(.won) #me {
+    flex: 1;
+    gap: 9px;
+  }
+  #follow.has:not(.won, .float) #me {
+    position: relative;
+  }
+  #follow.has:not(.won) .who {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    height: auto;
+    line-height: 18px;
+  }
+  #follow.has:not(.won) .who > * {
+    max-width: 100%;
+  }
+  #follow.has:not(.won) .how {
+    font-size: 13px;
+    color: color-mix(in srgb, var(--text) 62%, var(--dim));
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #follow.has:not(.won) .open {
+    position: absolute;
+    inset: 0 178px 0 0;
+    margin: 0;
+    font-size: 0;
+  }
+  #follow .bell {
+    margin: 0;
+    padding: 0 13px 0 10px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .bell .w1 {
+    display: none;
+  }
+  .bell .w2 {
+    display: inline;
+  }
+  #follow.float.has:not(.won) #me {
+    width: calc(100vw - 24px);
+  }
+  body:has(#follow.float.has) footer {
+    padding-bottom: 150px;
+  }
+}
